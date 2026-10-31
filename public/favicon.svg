@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Care Compass demo icon">
+  <rect width="64" height="64" rx="14" fill="#14568c" />
+  <path
+    d="M32 48s-14-8.6-14-18.4C18 24.5 21.6 21 26 21c2.7 0 5 1.4 6 3.4 1-2 3.3-3.4 6-3.4 4.4 0 8 3.5 8 8.6C46 39.4 32 48 32 48z"
+    fill="#ffffff"
+  />
+  <path d="M24 33h5l2-4 3 8 2-4h6" stroke="#14568c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+</svg>

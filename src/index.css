@@ -1,0 +1,77 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens for a calm, high-contrast, elderly-friendly interface.
+ * All colours are checked for strong contrast against white surfaces.
+ */
+@theme {
+  --font-sans:
+    'Atkinson Hyperlegible', 'Verdana', 'Segoe UI', system-ui, -apple-system, sans-serif;
+
+  --color-canvas: #f1f5f9;
+  --color-surface: #ffffff;
+  --color-ink: #16202e;
+  --color-muted: #4a5668;
+  --color-line: #c7d2de;
+
+  --color-primary: #14568c;
+  --color-primary-dark: #0e3d63;
+  --color-primary-soft: #e4eefa;
+
+  --color-success: #14663f;
+  --color-success-soft: #e3f3ea;
+  --color-warning: #8a5200;
+  --color-warning-soft: #fdf0d9;
+  --color-danger: #a1252b;
+  --color-danger-soft: #fdeaea;
+}
+
+@layer base {
+  html {
+    /* 18px base font so default text stays large and readable. */
+    font-size: 112.5%;
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background-color: var(--color-primary-soft);
+    color: var(--color-primary-dark);
+  }
+
+  /* Elderly-friendly: honour reduced-motion preferences. */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
