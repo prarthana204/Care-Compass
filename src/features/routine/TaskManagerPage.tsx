@@ -71,7 +71,14 @@ export function TaskManagerPage() {
 
     if (draft.id) {
       const existing = tasks.find((task) => task.id === draft.id)
-      updateTask(draft.id, { ...values, titleByLang: existing?.titleByLang })
+      const title = draft.title.trim()
+      updateTask(draft.id, {
+        ...values,
+        active: existing?.active ?? true,
+        // Keep built-in translations only while the caregiver leaves the title as-is;
+        // once they type a new title it should show in every language.
+        titleByLang: existing && existing.title === title ? existing.titleByLang : undefined,
+      })
       notify(t('rt.updatedToast'))
     } else {
       addTask(values)
@@ -96,6 +103,8 @@ export function TaskManagerPage() {
       <div className="flex flex-col gap-6">
         <Banner tone="warning">{t('common.demoBanner')}</Banner>
 
+        <Banner tone="info">{t('rt.recurNote')}</Banner>
+
         <div className="flex flex-wrap items-center gap-3">
           <Badge tone="info">{t('rt.taskCount', { count: tasks.length })}</Badge>
           <span className="text-[1.02rem] text-muted">{t('common.mockOnly')}</span>
@@ -115,7 +124,7 @@ export function TaskManagerPage() {
                     <p className="text-[1.05rem] font-bold text-primary">{task.timeLabel}</p>
                     {task.notes && <p className="text-[1.02rem] text-muted">{task.notes}</p>}
                   </div>
-                  <div className="flex shrink-0 gap-3">
+                  <div className="flex flex-wrap items-center gap-3 sm:shrink-0">
                     <Button variant="secondary" size="md" onClick={() => openEditor(task)}>
                       <Pencil className="size-5" aria-hidden="true" />
                       {t('rt.editTask')}

@@ -15,6 +15,8 @@ import {
   mockSchedule,
   mockTasks,
 } from '../data/mockData'
+import { isValidTransition } from '../data/cycleTransitions'
+import { DEMO_VISIT_DATE_LABEL, DEMO_VISIT_TIME } from '../config/app'
 import type {
   AppointmentCycle,
   CaregiverContact,
@@ -39,7 +41,6 @@ interface AppStateValue extends SetupValues {
   cycle: AppointmentCycle
   setCycleStage: (stage: CycleStage) => void
   nudgeCaregiver: () => void
-  simulateDoctorReply: () => void
   restartCycle: () => void
   tasks: DailyTask[]
   addTask: (task: Omit<DailyTask, 'id'>) => void
@@ -52,8 +53,7 @@ interface AppStateValue extends SetupValues {
 
 const AppStateContext = createContext<AppStateValue | null>(null)
 
-const REPLY_TEXT =
-  'Dear Anita, thank you for the request. Ramesh Patel can be seen on Saturday, 5 December 2026 at 10:30 am. Please bring the last blood-pressure readings. — City Heart Clinic (demo reply)'
+const REPLY_TEXT = `Dear Anita, thank you for the request. Ramesh Patel can be seen on ${DEMO_VISIT_DATE_LABEL} at ${DEMO_VISIT_TIME} am. Please bring the last blood-pressure readings. — City Heart Clinic (demo reply)`
 
 const clock = () => new Date().toISOString()
 
@@ -82,65 +82,77 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
 
   const setCycleStage = useCallback((stage: CycleStage) => {
     setCycle((current) => {
+      // Same stage = nothing to do; anything not allowed by the rules is ignored.
+      if (current.stage === stage) return current
+      if (!isValidTransition(current.stage, stage)) {
+        if (import.meta.env.DEV) {
+          console.warn(
+            `[appointment agent] blocked invalid transition: ${current.stage} -> ${stage}`,
+          )
+        }
+        return current
+      }
+
       let next: AppointmentCycle = { ...current, stage }
 
       if (stage === 'day3Question' && current.stage === 'day1Reminder') {
         next = appendLog(next, {
-          day: 'Day 3 — today',
-          title: 'No booking recorded yet (simulated)',
-          detail: 'The elderly person is now asked one Yes / No question. Nothing is sent automatically.',
+          dayKey: 'ap.log.day3Now',
+          titleKey: 'ap.log.title3NoBooking',
+          detailKey: 'ap.log.detail3NoBooking',
           tone: 'warning',
         })
       }
       if (stage === 'requestSent' && !current.elderlyAnswered) {
         next.elderlyAnswered = true
         next = appendLog(next, {
-          day: 'Day 3 — today',
-          title: 'Elderly person said Yes (simulated)',
-          detail: `The prepared request email was sent to ${current.draft.to}. This is a REQUEST, not a confirmed appointment.`,
+          dayKey: 'ap.log.day3Now',
+          titleKey: 'ap.log.titleYes',
+          detailKey: 'ap.log.detailYes',
+          vars: { doctor: current.draft.to },
           tone: 'info',
         })
       }
       if (stage === 'requestDeclined' && !current.elderlyAnswered) {
         next.elderlyAnswered = true
         next = appendLog(next, {
-          day: 'Day 3 — today',
-          title: 'Elderly person said No (simulated)',
-          detail: 'Nothing was sent to the doctor. The caregiver has been informed.',
+          dayKey: 'ap.log.day3Now',
+          titleKey: 'ap.log.titleNo',
+          detailKey: 'ap.log.detailNo',
           tone: 'warning',
         })
       }
       if (stage === 'elderlyNoResponse') {
         next = appendLog(next, {
-          day: 'Day 3 — later',
-          title: 'No answer from the elderly person (simulated)',
-          detail: 'The caregiver was informed. The question stays open — nothing is sent without an answer.',
+          dayKey: 'ap.log.day3Later',
+          titleKey: 'ap.log.titleElderlyNoResponse',
+          detailKey: 'ap.log.detailElderlyNoResponse',
           tone: 'danger',
         })
       }
       if (stage === 'awaitingDoctorReply') {
         next = appendLog(next, {
-          day: 'Day 3 — later',
-          title: 'Doctor has not replied yet (simulated)',
-          detail: 'The visit stays “awaiting reply”. The family is nudged; it is never marked as booked.',
+          dayKey: 'ap.log.day3Later',
+          titleKey: 'ap.log.titleNoDoctorReply',
+          detailKey: 'ap.log.detailNoDoctorReply',
           tone: 'warning',
         })
       }
       if (stage === 'confirmed') {
         next.doctorReply = REPLY_TEXT
         next = appendLog(next, {
-          day: 'Day 4 — today',
-          title: 'Doctor replied and confirmed (simulated)',
-          detail: 'The family has been notified. Only now is the visit treated as confirmed.',
+          dayKey: 'ap.log.day4',
+          titleKey: 'ap.log.titleConfirmed',
+          detailKey: 'ap.log.detailConfirmed',
           tone: 'success',
         })
       }
       if (stage === 'bookedDirectly') {
         next.elderlyAnswered = true
         next = appendLog(next, {
-          day: 'Day 2 — today',
-          title: 'Caregiver recorded a booking (simulated)',
-          detail: 'The request-email steps are skipped for this cycle.',
+          dayKey: 'ap.log.day2',
+          titleKey: 'ap.log.titleBookedDirectly',
+          detailKey: 'ap.log.detailBookedDirectly',
           tone: 'success',
         })
       }
@@ -150,9 +162,9 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         next.log = [
           {
             id: `log-reset-${Date.now()}`,
-            day: 'Day 1 — today',
-            title: 'New cycle started (simulated)',
-            detail: 'Reminder sent to the caregiver and a fresh email draft prepared.',
+            dayKey: 'ap.log.day1Now',
+            titleKey: 'ap.log.titleNewCycle',
+            detailKey: 'ap.log.detailNewCycle',
             tone: 'info',
           },
         ]
@@ -164,17 +176,13 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const nudgeCaregiver = useCallback(() => {
     setCycle((current) =>
       appendLog(current, {
-        day: 'Today',
-        title: 'Caregiver nudged about the missing reply (simulated)',
-        detail: 'A reminder was prepared for the caregiver to follow up with the clinic.',
+        dayKey: 'ap.log.today',
+        titleKey: 'ap.log.titleNudge',
+        detailKey: 'ap.log.detailNudge',
         tone: 'info',
       }),
     )
   }, [])
-
-  const simulateDoctorReply = useCallback(() => {
-    setCycleStage('confirmed')
-  }, [setCycleStage])
 
   const restartCycle = useCallback(() => {
     setCycleStage('day1Reminder')
@@ -216,7 +224,6 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       cycle,
       setCycleStage,
       nudgeCaregiver,
-      simulateDoctorReply,
       restartCycle,
       tasks,
       addTask,
@@ -232,7 +239,6 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       cycle,
       setCycleStage,
       nudgeCaregiver,
-      simulateDoctorReply,
       restartCycle,
       tasks,
       addTask,

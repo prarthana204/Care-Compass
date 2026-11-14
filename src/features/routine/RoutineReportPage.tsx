@@ -8,7 +8,7 @@ import { Button } from '../../components/ui/Button'
 import { Card, PageHeader } from '../../components/ui/Card'
 import { RoutineTabs } from './RoutineTabs'
 import { localized } from '../../i18n/translations'
-import { DEMO_TODAY_LABEL } from '../../config/app'
+import { DEMO_TODAY } from '../../config/app'
 
 function timeFromIso(iso: string, lang: 'en' | 'hi' | 'bn'): string {
   try {
@@ -50,7 +50,7 @@ export function RoutineReportPage() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="text-[1.3rem] font-extrabold text-ink">
-                {t('rt.reportFor', { date: DEMO_TODAY_LABEL })}
+                {t('rt.reportFor', { date: localized(DEMO_TODAY, lang) })}
               </p>
               <p className="text-[1.05rem] text-muted">{t('rt.reportGenerated')}</p>
             </div>

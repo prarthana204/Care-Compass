@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from 'react'
 import type { LanguageCode } from '../data/types'
-import { translations, type TranslationKey } from './translations'
+import { interpolate, translations, type TranslationKey } from './translations'
 
 interface LanguageContextValue {
   lang: LanguageCode
@@ -47,13 +47,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   const t = useCallback(
     (key: TranslationKey, vars?: Record<string, string | number>) => {
-      let text = translations[lang][key] ?? translations.en[key] ?? key
-      if (vars) {
-        for (const [name, value] of Object.entries(vars)) {
-          text = text.replaceAll(`{${name}}`, String(value))
-        }
-      }
-      return text
+      const text = translations[lang][key] ?? translations.en[key] ?? key
+      return interpolate(text, vars)
     },
     [lang],
   )

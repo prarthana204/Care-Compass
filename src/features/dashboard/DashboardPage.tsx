@@ -17,10 +17,11 @@ import { Badge, SimulatedPill } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
 import { buttonStyles } from '../../components/ui/buttonStyles'
 import { Card, CardText, CardTitle, PageHeader } from '../../components/ui/Card'
-import { DEMO_TODAY_LABEL } from '../../config/app'
+import { DEMO_DENTAL_DATE, DEMO_TODAY } from '../../config/app'
+import { localized } from '../../i18n/translations'
 
 export function DashboardPage() {
-  const { t } = useLanguage()
+  const { t, lang } = useLanguage()
   const { profile, caregiver, doctor, tasks, completions } = useAppState()
 
   const totalTasks = tasks.filter((task) => task.active).length
@@ -34,7 +35,9 @@ export function DashboardPage() {
       title: t('dash.cardAppointmentsTitle'),
       desc: t('dash.cardAppointmentsDesc'),
       badge: (
-        <Badge tone="warning">{t('ap.status.requested')}</Badge>
+        <Badge tone="warning" wrap>
+          {t('ap.status.requested')}
+        </Badge>
       ),
     },
     {
@@ -43,7 +46,7 @@ export function DashboardPage() {
       title: t('dash.cardRoutineTitle'),
       desc: t('dash.cardRoutineDesc'),
       badge: (
-        <Badge tone={missing > 0 ? 'info' : 'success'}>
+        <Badge tone={missing > 0 ? 'info' : 'success'} wrap>
           {t('rt.progress', { done: doneTasks, total: totalTasks })}
         </Badge>
       ),
@@ -60,12 +63,15 @@ export function DashboardPage() {
   const attention: { text: string; tone: 'warning' | 'info' | 'success' }[] = [
     { text: t('dash.attention.appointment'), tone: 'warning' },
     ...(missing > 0 ? [{ text: t('dash.attention.tasks', { count: missing }), tone: 'info' as const }] : []),
-    { text: t('dash.attention.dental'), tone: 'success' },
+    { text: t('dash.attention.dental', { date: localized(DEMO_DENTAL_DATE, lang) }), tone: 'success' },
   ]
 
   return (
     <div>
-      <PageHeader title={t('dash.greeting', { name: profile.name.split(' ')[0] })} subtitle={t('dash.date')}>
+      <PageHeader
+        title={t('dash.greeting', { name: profile.name.split(' ')[0] })}
+        subtitle={localized(DEMO_TODAY, lang)}
+      >
         <SimulatedPill label={t('common.mockOnly')} />
       </PageHeader>
 
@@ -184,7 +190,7 @@ export function DashboardPage() {
             <p className="text-[1.08rem] font-bold text-ink">
               {t('rt.progress', { done: doneTasks, total: totalTasks })}
             </p>
-            <p className="text-[1rem] text-muted">{DEMO_TODAY_LABEL}</p>
+            <p className="text-[1rem] text-muted">{localized(DEMO_TODAY, lang)}</p>
           </div>
           <Link to="/routine" className={buttonStyles('secondary', 'lg')}>
             {t('rt.tabToday')}

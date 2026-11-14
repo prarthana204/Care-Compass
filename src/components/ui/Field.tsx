@@ -165,7 +165,7 @@ export function DetailRow({ label, value }: { label: string; value: ReactNode })
   return (
     <div className="flex flex-col gap-0.5 border-b border-line py-3 last:border-b-0 sm:flex-row sm:gap-4">
       <dt className="text-[1.02rem] font-bold text-muted sm:w-52 sm:shrink-0">{label}</dt>
-      <dd className="text-[1.08rem] break-words text-ink min-w-0">{value}</dd>
+      <dd className="min-w-0 text-[1.08rem] wrap-anywhere text-ink">{value}</dd>
     </div>
   )
 }

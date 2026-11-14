@@ -66,17 +66,22 @@ export interface DraftEmail {
 
 export interface CycleLogEntry {
   id: string
-  day: string
-  title: string
-  detail: string
+  /** Keys into the app dictionary (src/i18n/translations.ts). Strings keep `data` free of i18n imports. */
+  dayKey: string
+  titleKey: string
+  detailKey: string
+  /** Values for {placeholders} in the detail text (e.g. the doctor's email address). */
+  vars?: Record<string, string>
   tone: 'neutral' | 'info' | 'success' | 'warning' | 'danger'
 }
 
 export interface AppointmentCycle {
   id: string
   stage: CycleStage
-  cycleLabel: string
+  cycleLabel: LocalizedText
   draft: DraftEmail
+  /** Fixed demo dates of this cycle: reminder day (1st), question day (3rd), visit day. */
+  keyDates: LocalizedText[]
   log: CycleLogEntry[]
   /** Set when the doctor has replied (simulated). */
   doctorReply?: string

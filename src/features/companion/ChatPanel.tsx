@@ -123,7 +123,7 @@ export function ChatPanel({
             onChange={(event) => onDraftChange(event.target.value)}
             placeholder={t('cp.placeholder')}
             autoComplete="off"
-            className="min-h-14 flex-1 rounded-2xl border-2 border-line bg-surface px-4 py-3 text-[1.12rem] text-ink placeholder:text-muted/70 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="min-h-14 min-w-0 flex-1 rounded-2xl border-2 border-line bg-surface px-4 py-3 text-[1.12rem] text-ink placeholder:text-muted/70 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-primary"
           />
           <Button type="submit" variant="primary" size="lg" disabled={draft.trim() === ''}>
             <Send className="size-5" aria-hidden="true" />
@@ -139,36 +139,41 @@ export function ChatPanel({
         <h3 id="controls-heading" className="mb-3 text-[1.15rem] font-extrabold text-ink">
           {t('cp.controlsTitle')}
         </h3>
-        <div className="grid gap-3 sm:grid-cols-3">
+        {/* Three columns only at ≥1280px — the labels need ~230px each to stay on one line. */}
+        <div className="grid gap-3 xl:grid-cols-3">
           <Button
             variant="primary"
-            size="xl"
+            size="lg"
             onClick={onSpeak}
             disabled={ended || listening}
-            className="w-full"
+            className="min-w-0 w-full"
             aria-label={t('cp.mic')}
           >
-            {listening ? <Square className="size-6" aria-hidden="true" /> : <Mic className="size-6" aria-hidden="true" />}
+            {listening ? (
+              <Square className="hidden size-6 sm:block" aria-hidden="true" />
+            ) : (
+              <Mic className="hidden size-6 sm:block" aria-hidden="true" />
+            )}
             {listening ? t('cp.listening') : t('cp.mic')}
           </Button>
           <Button
             variant="secondary"
-            size="xl"
+            size="lg"
             onClick={onRepeat}
             disabled={ended}
-            className="w-full"
+            className="min-w-0 w-full"
           >
-            <Volume2 className="size-6" aria-hidden="true" />
+            <Volume2 className="hidden size-6 sm:block" aria-hidden="true" />
             {t('cp.repeat')}
           </Button>
           <Button
             variant="danger"
-            size="xl"
+            size="lg"
             onClick={onEndRequest}
             disabled={ended}
-            className="w-full"
+            className="min-w-0 w-full"
           >
-            <Square className="size-6" aria-hidden="true" />
+            <Square className="hidden size-6 sm:block" aria-hidden="true" />
             {t('cp.end')}
           </Button>
         </div>

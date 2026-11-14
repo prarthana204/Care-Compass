@@ -7,6 +7,16 @@ import type {
   ElderlyProfile,
   RecurringSchedule,
 } from './types'
+import {
+  DEMO_DENTAL_VISIT_LABEL,
+  DEMO_KEY_DATES,
+  DEMO_NEXT_VISIT_LABEL,
+  DEMO_PAST_VISIT_LABEL,
+  DEMO_TODAY_ISO,
+  DEMO_VISIT_DATE,
+  DEMO_VISIT_DATE_LABEL,
+  DEMO_VISIT_TIME,
+} from '../config/app'
 
 /**
  * ALL content in this file is mock data for the Phase 1 demo.
@@ -50,7 +60,7 @@ const bookingRequestDraft = {
 
 I hope you are well. I am writing to request the next monthly cardiology review for my father, Mr. Ramesh Patel (age 78), who is a regular patient at your clinic.
 
-Preferred slot: Saturday, 5 December 2026 at 10:30 am.
+Preferred slot: ${DEMO_VISIT_DATE_LABEL} at ${DEMO_VISIT_TIME} am.
 Reason: regular heart check-up and blood-pressure review.
 Contact for confirmation: Anita Patel (daughter) — +91 90000 22222, anita.patel@example.com.
 
@@ -67,16 +77,16 @@ This is a prepared draft created by the demo app. Nothing has been sent yet.`,
 export const mockCycle: AppointmentCycle = {
   id: 'cycle-2026-11',
   stage: 'day1Reminder',
-  cycleLabel: 'Next visit: 5 December 2026',
+  cycleLabel: DEMO_NEXT_VISIT_LABEL,
   draft: bookingRequestDraft,
   elderlyAnswered: false,
+  keyDates: DEMO_KEY_DATES,
   log: [
     {
       id: 'log-1',
-      day: 'Day 1 — today',
-      title: 'Reminder sent to caregiver (simulated)',
-      detail:
-        'Anita was reminded to book the appointment, and a request email draft was prepared for her to review.',
+      dayKey: 'ap.log.day1Now',
+      titleKey: 'ap.log.title1',
+      detailKey: 'ap.log.detail1',
       tone: 'info',
     },
   ],
@@ -87,7 +97,7 @@ export const mockAppointmentRecords: AppointmentRecord[] = [
     id: 'rec-1',
     doctorName: 'Dr. S. Sharma',
     specialty: 'Cardiology',
-    when: 'Requested for 5 December 2026',
+    when: `Requested for ${DEMO_VISIT_DATE}`,
     status: 'requested',
     note: 'Request email prepared. A request is NOT a confirmed appointment — the doctor has not replied yet.',
   },
@@ -95,7 +105,7 @@ export const mockAppointmentRecords: AppointmentRecord[] = [
     id: 'rec-2',
     doctorName: 'Dr. M. Nair',
     specialty: 'Dental',
-    when: '12 November 2026, 11:00',
+    when: DEMO_DENTAL_VISIT_LABEL,
     status: 'confirmed',
     note: 'Doctor replied and confirmed the slot. Family was notified.',
   },
@@ -103,7 +113,7 @@ export const mockAppointmentRecords: AppointmentRecord[] = [
     id: 'rec-3',
     doctorName: 'Dr. S. Sharma',
     specialty: 'Cardiology',
-    when: '5 October 2026, 10:30',
+    when: DEMO_PAST_VISIT_LABEL,
     status: 'completed',
     note: 'Visit happened. Blood-pressure report shared with the family.',
   },
@@ -213,7 +223,7 @@ export const mockTasks: DailyTask[] = [
 
 /** task id -> ISO timestamp when the elderly person tapped "done" (self-reported). */
 export const mockCompletions: Record<string, string> = {
-  'task-1': '2026-11-01T08:05:00',
-  'task-2': '2026-11-01T08:40:00',
-  'task-3': '2026-11-01T09:35:00',
+  'task-1': `${DEMO_TODAY_ISO}T08:05:00`,
+  'task-2': `${DEMO_TODAY_ISO}T08:40:00`,
+  'task-3': `${DEMO_TODAY_ISO}T09:35:00`,
 }

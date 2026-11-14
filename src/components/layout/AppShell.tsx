@@ -29,7 +29,8 @@ const NAV_ITEMS: NavItem[] = [
 
 function navClass(isActive: boolean, compact: boolean): string {
   if (compact) {
-    return `flex min-h-16 flex-1 flex-col items-center justify-center gap-0.5 px-1 text-center ${
+    // min-w-0 lets each tab shrink below its label width so all four fit at 320px.
+    return `flex min-h-16 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-1 text-center ${
       isActive ? 'text-primary' : 'text-muted'
     }`
   }
@@ -63,7 +64,7 @@ export function AppShell() {
               <span className="text-[1.15rem] font-extrabold text-ink sm:text-[1.3rem]">
                 {APP_NAME}
               </span>
-              <span className="text-[0.82rem] font-semibold text-muted">
+              <span className="text-[0.92rem] font-semibold text-muted">
                 {APP_WORKING_LABEL}
               </span>
             </span>
@@ -138,7 +139,7 @@ export function AppShell() {
                 >
                   <item.icon className="size-6" aria-hidden="true" />
                 </span>
-                <span className="w-full truncate px-0.5 text-[0.8rem] leading-tight font-bold">
+                <span className="w-full text-center text-[0.85rem] leading-tight font-bold break-words">
                   {t(item.labelKey)}
                 </span>
               </>

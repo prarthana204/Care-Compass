@@ -108,13 +108,15 @@ export function RoutinePage() {
                           {task.notes && <p className="text-[1.02rem] text-muted">{task.notes}</p>}
                           <div className="mt-1.5">
                             {reported ? (
-                              <Badge tone="success">
+                              <Badge tone="success" wrap>
                                 {t('rt.reportedAt', {
                                   time: formatReportedAt(reportedAt, lang),
                                 })}
                               </Badge>
                             ) : (
-                              <Badge tone="neutral">{t('rt.notReported')}</Badge>
+                              <Badge tone="neutral" wrap>
+                                {t('rt.notReported')}
+                              </Badge>
                             )}
                           </div>
                         </div>

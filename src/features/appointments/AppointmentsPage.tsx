@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Mail, ShieldCheck, TriangleAlert } from 'lucide-react'
+import { CalendarDays, Mail, ShieldCheck, TriangleAlert } from 'lucide-react'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { useAppState } from '../../state/AppState'
 import { useToast } from '../../state/ToastProvider'
@@ -13,7 +13,7 @@ import { DetailRow } from '../../components/ui/Field'
 import { Modal } from '../../components/ui/Modal'
 import type { AppointmentRecordStatus, CycleStage, CycleLogEntry } from '../../data/types'
 import { mockAppointmentRecords } from '../../data/mockData'
-import type { TranslationKey } from '../../i18n/translations'
+import { interpolate, localized, type TranslationKey } from '../../i18n/translations'
 
 type StepState = 'done' | 'current' | 'upcoming' | 'skipped' | 'notSent'
 
@@ -69,7 +69,7 @@ const LOG_TONE: Record<CycleLogEntry['tone'], Tone> = {
 }
 
 export function AppointmentsPage() {
-  const { t } = useLanguage()
+  const { t, lang } = useLanguage()
   const { notify } = useToast()
   const {
     profile,
@@ -105,6 +105,9 @@ export function AppointmentsPage() {
   }
 
   const panel = stagePanel[cycle.stage]
+
+  /** Cycle-log keys are stored as strings (see CycleLogEntry) — resolve them against the dictionary. */
+  const logT = (key: string) => t(key as TranslationKey)
 
   return (
     <div>
@@ -177,9 +180,23 @@ export function AppointmentsPage() {
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-3">
               <CardTitle>{t('ap.cycleTitle')}</CardTitle>
-              <Badge tone="neutral">{cycle.cycleLabel}</Badge>
+              <Badge tone="neutral" wrap>
+                {localized(cycle.cycleLabel, lang)}
+              </Badge>
             </div>
             <SimulatedPill />
+          </div>
+
+          <div className="mb-4 rounded-2xl border-2 border-line bg-canvas p-4">
+            <p className="flex items-center gap-2 text-[1.05rem] font-bold text-muted">
+              <CalendarDays className="size-5 shrink-0 text-primary" aria-hidden="true" />
+              {t('ap.keyDates')}
+            </p>
+            <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-6 text-[1.05rem] leading-relaxed text-ink">
+              {cycle.keyDates.map((date, index) => (
+                <li key={index}>{localized(date, lang)}</li>
+              ))}
+            </ul>
           </div>
 
           <Banner tone={panel.tone} title={panel.title}>
@@ -368,10 +385,12 @@ export function AppointmentsPage() {
                   }`}
                 >
                   <div className="mb-1.5">
-                    <Badge tone={LOG_TONE[entry.tone]}>{entry.day}</Badge>
+                    <Badge tone={LOG_TONE[entry.tone]}>{logT(entry.dayKey)}</Badge>
                   </div>
-                  <p className="text-[1.1rem] font-extrabold text-ink">{entry.title}</p>
-                  <p className="mt-0.5 text-[1.02rem] leading-snug text-ink/85">{entry.detail}</p>
+                  <p className="text-[1.1rem] font-extrabold text-ink">{logT(entry.titleKey)}</p>
+                  <p className="mt-0.5 text-[1.02rem] leading-snug text-ink/85">
+                    {interpolate(logT(entry.detailKey), entry.vars)}
+                  </p>
                 </li>
               ))}
             </ol>
@@ -415,7 +434,9 @@ export function AppointmentsPage() {
                     <p className="text-[1.05rem] text-ink/90">{record.when}</p>
                     <p className="mt-1 text-[1rem] leading-snug text-muted">{record.note}</p>
                   </div>
-                  <Badge tone={status.tone}>{t(status.key)}</Badge>
+                  <Badge tone={status.tone} wrap>
+                    {t(status.key)}
+                  </Badge>
                 </li>
               )
             })}

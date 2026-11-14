@@ -47,13 +47,12 @@ const en = {
 
   // ---- dashboard -------------------------------------------------------
   'dash.greeting': 'Good morning, {name}',
-  'dash.date': 'Sunday, 1 November 2026',
   'dash.attentionTitle': 'Needs attention today',
   'dash.featuresTitle': 'What would you like to do?',
   'dash.attention.appointment':
     'Doctor visit booking: today is Day 1. Review the prepared email draft.',
   'dash.attention.tasks': '{count} daily tasks are not yet reported as complete.',
-  'dash.attention.dental': 'Dental visit confirmed for 12 November — no action needed.',
+  'dash.attention.dental': 'Dental visit confirmed for {date} — no action needed.',
   'dash.cardAppointmentsTitle': 'Smart doctor-visit booking',
   'dash.cardAppointmentsDesc':
     'Recurring visits are tracked step by step. A request email is never treated as a confirmed appointment.',
@@ -111,6 +110,41 @@ const en = {
   'ap.stateUpcoming': 'Later',
   'ap.stateSkipped': 'Skipped',
   'ap.logTitle': 'What the agent did',
+  'ap.keyDates': 'Key dates for this cycle',
+  'ap.log.day1Now': 'Day 1 — today',
+  'ap.log.day2': 'Day 2 — today',
+  'ap.log.day3Now': 'Day 3 — today',
+  'ap.log.day3Later': 'Day 3 — later',
+  'ap.log.day4': 'Day 4 — today',
+  'ap.log.today': 'Today',
+  'ap.log.title1': 'Reminder sent to caregiver (simulated)',
+  'ap.log.detail1':
+    'The caregiver was reminded to book the appointment, and a request email draft was prepared for review.',
+  'ap.log.title3NoBooking': 'No booking recorded yet (simulated)',
+  'ap.log.detail3NoBooking':
+    'The elderly person is now asked one Yes / No question. Nothing is sent automatically.',
+  'ap.log.titleYes': 'Elderly person said Yes (simulated)',
+  'ap.log.detailYes':
+    'The prepared request email was sent to {doctor}. This is a REQUEST, not a confirmed appointment.',
+  'ap.log.titleNo': 'Elderly person said No (simulated)',
+  'ap.log.detailNo': 'Nothing was sent to the doctor. The caregiver has been informed.',
+  'ap.log.titleElderlyNoResponse': 'No answer from the elderly person (simulated)',
+  'ap.log.detailElderlyNoResponse':
+    'The caregiver was informed. The question stays open — nothing is sent without an answer.',
+  'ap.log.titleNoDoctorReply': 'Doctor has not replied yet (simulated)',
+  'ap.log.detailNoDoctorReply':
+    'The visit stays “awaiting reply”. The family is nudged; it is never marked as booked.',
+  'ap.log.titleConfirmed': 'Doctor replied and confirmed (simulated)',
+  'ap.log.detailConfirmed':
+    'The family has been notified. Only now is the visit treated as confirmed.',
+  'ap.log.titleBookedDirectly': 'Caregiver recorded a booking (simulated)',
+  'ap.log.detailBookedDirectly': 'The request-email steps are skipped for this cycle.',
+  'ap.log.titleNewCycle': 'New cycle started (simulated)',
+  'ap.log.detailNewCycle':
+    'Reminder sent to the caregiver and a fresh email draft prepared.',
+  'ap.log.titleNudge': 'Caregiver nudged about the missing reply (simulated)',
+  'ap.log.detailNudge':
+    'A reminder was prepared for the caregiver to follow up with the clinic.',
   'ap.stage1Title': 'Day 1: reminder for the caregiver',
   'ap.stage1Desc':
     'Anita is reminded to book the visit, and an email draft to the doctor is prepared.',
@@ -185,6 +219,8 @@ const en = {
   'rt.tasksTitle': 'Set up the daily tasks',
   'rt.tasksDesc':
     'The caregiver can add, edit or remove tasks at any time. Changes appear straight away on the checklist.',
+  'rt.recurNote':
+    'Every task on this list repeats every day. Changing or removing one task never affects the others or their status.',
   'rt.addTask': 'Add a task',
   'rt.editTask': 'Edit task',
   'rt.deleteTask': 'Remove task',
@@ -315,13 +351,12 @@ const hi: Record<TranslationKey, string> = {
   'nav.help': 'मुझे मदद चाहिए',
 
   'dash.greeting': 'सुप्रभात, {name}',
-  'dash.date': 'रविवार, 1 नवम्बर 2026',
   'dash.attentionTitle': 'आज ध्यान देने योग्य',
   'dash.featuresTitle': 'आप क्या करना चाहेंगे?',
   'dash.attention.appointment':
     'डॉक्टर की मुलाक़ात की बुकिंग: आज पहला दिन है। तैयार किया गया ईमेल देखें।',
   'dash.attention.tasks': '{count} दैनिक कार्य अभी पूरा बताए नहीं गए हैं।',
-  'dash.attention.dental': 'दाँतों का अपॉइंटमेंट 12 नवम्बर को पक्का है — कुछ नहीं करना है।',
+  'dash.attention.dental': 'दाँतों का अपॉइंटमेंट {date} को पक्का है — कुछ नहीं करना है।',
   'dash.cardAppointmentsTitle': 'स्वचालित डॉक्टर बुकिंग',
   'dash.cardAppointmentsDesc':
     'हर पुनरावृत्ति मुलाक़ात को चरण-दर-चरण ट्रैक किया जाता है। भेजा गया अनुरोध कभी पक्का अपॉइंटमेंट नहीं माना जाता।',
@@ -378,6 +413,40 @@ const hi: Record<TranslationKey, string> = {
   'ap.stateUpcoming': 'आगे',
   'ap.stateSkipped': 'छोड़ा गया',
   'ap.logTitle': 'एजेंट ने क्या किया',
+  'ap.keyDates': 'इस चक्र की प्रमुख तिथियाँ',
+  'ap.log.day1Now': 'पहला दिन — आज',
+  'ap.log.day2': 'दूसरा दिन — आज',
+  'ap.log.day3Now': 'तीसरा दिन — आज',
+  'ap.log.day3Later': 'तीसरा दिन — बाद में',
+  'ap.log.day4': 'चौथा दिन — आज',
+  'ap.log.today': 'आज',
+  'ap.log.title1': 'देखभाल करने वाले को रिमाइंडर भेजा गया (सिम्युलेटेड)',
+  'ap.log.detail1':
+    'मुलाक़ात बुक करने के लिए देखभाल करने वाले को याद दिलाया गया, और समीक्षा के लिए ईमेल का मसौदा तैयार किया गया।',
+  'ap.log.title3NoBooking': 'अभी तक कोई बुकिंग दर्ज नहीं (सिम्युलेटेड)',
+  'ap.log.detail3NoBooking':
+    'बुज़ुर्ग से अब एक हाँ / नहीं का सवाल पूछा जाता है। कुछ भी स्वयं नहीं भेजा जाता।',
+  'ap.log.titleYes': 'बुज़ुर्ग ने “हाँ” कहा (सिम्युलेटेड)',
+  'ap.log.detailYes':
+    'तैयार अनुरोध ईमेल {doctor} को भेज दिया गया। यह एक अनुरोध है, पक्का अपॉइंटमेंट नहीं।',
+  'ap.log.titleNo': 'बुज़ुर्ग ने “नहीं” कहा (सिम्युलेटेड)',
+  'ap.log.detailNo': 'डॉक्टर को कुछ नहीं भेजा गया। देखभाल करने वाले को सूचित कर दिया गया है।',
+  'ap.log.titleElderlyNoResponse': 'बुज़ुर्ग का कोई जवाब नहीं (सिम्युलेटेड)',
+  'ap.log.detailElderlyNoResponse':
+    'देखभाल करने वाले को सूचित कर दिया गया है। सवाल खुला रहता है — बिना जवाब कुछ नहीं भेजा जाता।',
+  'ap.log.titleNoDoctorReply': 'डॉक्टर ने अभी जवाब नहीं दिया (सिम्युलेटेड)',
+  'ap.log.detailNoDoctorReply':
+    'मुलाक़ात “जवाब का इंतज़ार” बनी रहती है। परिवार को याद दिलाया जाता है; कभी पक्का नहीं माना जाता।',
+  'ap.log.titleConfirmed': 'डॉक्टर ने जवाब देकर पक्का किया (सिम्युलेटेड)',
+  'ap.log.detailConfirmed': 'परिवार को सूचित कर दिया गया है। अब मुलाक़ात पक्की मानी जाती है।',
+  'ap.log.titleBookedDirectly': 'देखभाल करने वाले ने बुकिंग दर्ज की (सिम्युलेटेड)',
+  'ap.log.detailBookedDirectly': 'इस चक्र में अनुरोध-ईमेल के चरण छोड़ दिए गए हैं।',
+  'ap.log.titleNewCycle': 'नया चक्र शुरू हुआ (सिम्युलेटेड)',
+  'ap.log.detailNewCycle':
+    'देखभाल करने वाले को रिमाइंडर भेजा गया और नया ईमेल मसौदा तैयार किया गया।',
+  'ap.log.titleNudge': 'जवाब न मिलने पर देखभाल करने वाले को याद दिलाया गया (सिम्युलेटेड)',
+  'ap.log.detailNudge':
+    'क्लिनिक से पूछताछ के लिए देखभाल करने वाले को एक रिमाइंडर तैयार किया गया।',
   'ap.stage1Title': 'पहला दिन: देखभाल करने वाले को रिमाइंडर',
   'ap.stage1Desc':
     'अनीता को मुलाक़ात बुक करने की याद दिलाई गई है, और डॉक्टर के लिए ईमेल का मसौदा तैयार है।',
@@ -451,6 +520,8 @@ const hi: Record<TranslationKey, string> = {
   'rt.tasksTitle': 'दैनिक कार्य तय करें',
   'rt.tasksDesc':
     'देखभाल करने वाला कभी भी कार्य जोड़, बदल या हटा सकता है। बदलाव तुरंत सूची में दिखते हैं।',
+  'rt.recurNote':
+    'इस सूची का हर कार्य हर दिन दोहराया जाता है। किसी एक कार्य को बदलना या हटाना बाकी कार्यों या उनकी स्थिति को नहीं बदलता।',
   'rt.addTask': 'कार्य जोड़ें',
   'rt.editTask': 'कार्य बदलें',
   'rt.deleteTask': 'कार्य हटाएँ',
@@ -575,13 +646,12 @@ const bn: Record<TranslationKey, string> = {
   'nav.help': 'আমার সাহায্য দরকার',
 
   'dash.greeting': 'শুভ সকাল, {name}',
-  'dash.date': 'রবিবার, ১ নভেম্বর ২০২৬',
   'dash.attentionTitle': 'আজ যেগুলি দেখা দরকার',
   'dash.featuresTitle': 'আপনি কী করতে চান?',
   'dash.attention.appointment':
     'ডাক্তারের সাক্ষাৎ বুকিং: আজ প্রথম দিন। প্রস্তুত ইমেইলটি দেখুন।',
   'dash.attention.tasks': '{count}টি দৈনন্দিন কাজ এখনো সম্পন্ন বলে দেখানো হয়নি।',
-  'dash.attention.dental': 'দাঁতের সাক্ষাৎ ১২ নভেম্বরে নিশ্চিত — কিছু করার নেই।',
+  'dash.attention.dental': 'দাঁতের সাক্ষাৎ {date} নিশ্চিত — কিছু করার নেই।',
   'dash.cardAppointmentsTitle': 'স্বয়ংক্রিয় ডাক্তার বুকিং',
   'dash.cardAppointmentsDesc':
     'প্রতিটি পুনরাবৃত্ত সাক্ষাৎ ধাপে ধাপে ট্র্যাক হয়। পাঠানো অনুরোধকে কখনোই নিশ্চিত অ্যাপয়েন্টমেন্ট ধরা হয় না।',
@@ -638,6 +708,40 @@ const bn: Record<TranslationKey, string> = {
   'ap.stateUpcoming': 'পরে',
   'ap.stateSkipped': 'বাদ দেওয়া হয়েছে',
   'ap.logTitle': 'এজেন্ট যা করেছে',
+  'ap.keyDates': 'এই চক্রের গুরুত্বপূর্ণ তারিখ',
+  'ap.log.day1Now': 'প্রথম দিন — আজ',
+  'ap.log.day2': 'দ্বিতীয় দিন — আজ',
+  'ap.log.day3Now': 'তৃতীয় দিন — আজ',
+  'ap.log.day3Later': 'তৃতীয় দিন — পরে',
+  'ap.log.day4': 'চতুর্থ দিন — আজ',
+  'ap.log.today': 'আজ',
+  'ap.log.title1': 'সেবকের কাছে রিমাইন্ডার পাঠানো হয়েছে (অনুকরণ)',
+  'ap.log.detail1':
+    'সাক্ষাৎ বুক করতে সেবককে মনে করানো হয়েছে, এবং পর্যালোচনার জন্য ইমেইলের খসড়া প্রস্তুত করা হয়েছে।',
+  'ap.log.title3NoBooking': 'এখনো কোনো বুকিং লেখা হয়নি (অনুকরণ)',
+  'ap.log.detail3NoBooking':
+    'বয়স্ককে এখন একটি হ্যাঁ / না প্রশ্ন করা হয়। কিছুই স্বয়ংক্রিয়ভাবে পাঠানো হয় না।',
+  'ap.log.titleYes': 'বয়স্ক “হ্যাঁ” বলেছেন (অনুকরণ)',
+  'ap.log.detailYes':
+    'প্রস্তুত অনুরোধ ইমেইল {doctor}-এর কাছে পাঠানো হয়েছে। এটি একটি অনুরোধ, নিশ্চিত অ্যাপয়েন্টমেন্ট নয়।',
+  'ap.log.titleNo': 'বয়স্ক “না” বলেছেন (অনুকরণ)',
+  'ap.log.detailNo': 'ডাক্তারের কাছে কিছু পাঠানো হয়নি। সেবককে জানানো হয়েছে।',
+  'ap.log.titleElderlyNoResponse': 'বয়স্কের কোনো উত্তর নেই (অনুকরণ)',
+  'ap.log.detailElderlyNoResponse':
+    'সেবককে জানানো হয়েছে। প্রশ্ন খোলা থাকে — উত্তর ছাড়া কিছু পাঠানো হয় না।',
+  'ap.log.titleNoDoctorReply': 'ডাক্তার এখনো উত্তর দেননি (অনুকরণ)',
+  'ap.log.detailNoDoctorReply':
+    'সাক্ষাৎ “উত্তরের অপেক্ষায়” থাকে। পরিবারকে মনে করানো হয়; কখনোই বুক ধরা হয় না।',
+  'ap.log.titleConfirmed': 'ডাক্তার উত্তর দিয়ে নিশ্চিত করেছেন (অনুকরণ)',
+  'ap.log.detailConfirmed': 'পরিবারকে জানানো হয়েছে। এখনই সাক্ষাৎ নিশ্চিত ধরা হয়।',
+  'ap.log.titleBookedDirectly': 'সেবক বুকিং লিখেছেন (অনুকরণ)',
+  'ap.log.detailBookedDirectly': 'এই চক্রে অনুরোধ-ইমেইলের ধাপগুলি বাদ দেওয়া হয়েছে।',
+  'ap.log.titleNewCycle': 'নতুন চক্র শুরু হয়েছে (অনুকরণ)',
+  'ap.log.detailNewCycle':
+    'সেবকের কাছে রিমাইন্ডার পাঠানো হয়েছে এবং নতুন ইমেইল খসড়া প্রস্তুত করা হয়েছে।',
+  'ap.log.titleNudge': 'উত্তর না পাওয়ায় সেবককে মনে করানো হয়েছে (অনুকরণ)',
+  'ap.log.detailNudge':
+    'ক্লিনিকের সঙ্গে যোগাযোগের জন্য সেবকের কাছে একটি রিমাইন্ডার প্রস্তুত করা হয়েছে।',
   'ap.stage1Title': 'প্রথম দিন: সেবকের জন্য রিমাইন্ডার',
   'ap.stage1Desc':
     'অনিতাকে সাক্ষাৎ বুক করতে মনে করানো হয়েছে, এবং ডাক্তারের জন্য ইমেইলের খসড়া প্রস্তুত আছে।',
@@ -711,6 +815,8 @@ const bn: Record<TranslationKey, string> = {
   'rt.tasksTitle': 'দৈনন্দিন কাজ ঠিক করুন',
   'rt.tasksDesc':
     'সেবক যেকোনো সময় কাজ যোগ, বদল বা সরাতে পারেন। পরিবর্তন সঙ্গে সঙ্গে তালিকায় দেখা যায়।',
+  'rt.recurNote':
+    'তালিকার প্রতিটি কাজ প্রতিদিন পুনরাবৃত্ত হয়। একটি কাজ বদলালে বা সরালে বাকি কাজগুলি বা তাদের অবস্থা বদলায় না।',
   'rt.addTask': 'একটি কাজ যোগ করুন',
   'rt.editTask': 'কাজ বদলান',
   'rt.deleteTask': 'কাজ সরান',
@@ -810,6 +916,19 @@ export const translations: Record<LanguageCode, Record<TranslationKey, string>> 
 }
 
 export const FALLBACK_LANGUAGE: LanguageCode = 'en'
+
+/** Replace `{name}` placeholders with their values. */
+export function interpolate(
+  text: string,
+  vars?: Record<string, string | number>,
+): string {
+  if (!vars) return text
+  let out = text
+  for (const [name, value] of Object.entries(vars)) {
+    out = out.replaceAll(`{${name}}`, String(value))
+  }
+  return out
+}
 
 /** Pick the localized variant of mock content, falling back to English. */
 export function localized(
