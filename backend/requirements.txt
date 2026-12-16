@@ -1,0 +1,18 @@
+# Runtime
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.30,<1.0
+sqlalchemy>=2.0,<3.0
+pydantic>=2.7,<3.0
+pydantic-settings>=2.3,<3.0
+python-dotenv>=1.0,<2.0
+alembic>=1.13,<2.0
+PyJWT>=2.8,<3.0
+bcrypt>=4.1,<5.0
+email-validator>=2.0,<3.0
+
+# Tests
+pytest>=8.0,<9.0
+httpx>=0.27,<1.0
+
+# IANA timezone database for zoneinfo (required on Windows; harmless elsewhere)
+tzdata>=2024.1
