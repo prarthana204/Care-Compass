@@ -34,6 +34,8 @@ const en = {
   'common.open': 'Open',
   'common.notSent': 'Not sent',
   'common.today': 'Today',
+  'common.loading': 'Loading…',
+  'common.retry': 'Try again',
   'error.notFoundTitle': 'Page not found',
   'error.notFoundText': 'That screen does not exist in this demo. Go back to the home screen.',
 
@@ -44,6 +46,7 @@ const en = {
   'nav.companion': 'Companion',
   'nav.talk': 'Talk to companion',
   'nav.help': 'I need help',
+  'nav.profiles': 'Profiles',
 
   // ---- dashboard -------------------------------------------------------
   'dash.greeting': 'Good morning, {name}',
@@ -313,6 +316,68 @@ const en = {
   'hp.notice':
     'Help mode does not contact anyone by itself. It explains safe next steps and lets you reach your caregiver.',
   'hp.talkTitle': 'Help conversation',
+
+  // ---- api errors (Phase 3 Stage 0) ---------------------------------------
+  'api.errNetwork':
+    'Cannot reach the server. Check that the backend is running, then try again.',
+  'api.errUnauthorized': 'Your session is no longer valid. Please sign in again.',
+  'api.errForbidden': 'You do not have permission to do that.',
+  'api.errNotFound': 'That item could not be found.',
+  'api.errConflict': 'That change conflicts with the current information.',
+  'api.errValidation': 'Please check the highlighted fields and try again.',
+  'api.errUnexpected': 'Something went wrong. Please try again.',
+
+  // ---- authentication (Phase 3 Stage 0) ------------------------------------
+  'auth.loginTitle': 'Sign in',
+  'auth.loginSubtitle': 'Welcome back to Care Compass.',
+  'auth.registerTitle': 'Create an account',
+  'auth.registerSubtitle': 'Choose how you will use Care Compass.',
+  'auth.fldEmail': 'Email address',
+  'auth.fldPassword': 'Password',
+  'auth.fldName': 'Full name',
+  'auth.fldRole': 'I am',
+  'auth.roleElderly': 'An elderly person (or family setting one up)',
+  'auth.roleCaregiver': 'A family caregiver',
+  'auth.roleHint':
+    'Elderly accounts get their own care profile. Caregiver accounts see the profiles their family links to them.',
+  'auth.passwordHint': 'At least 8 characters.',
+  'auth.signIn': 'Sign in',
+  'auth.signUp': 'Create account',
+  'auth.noAccount': 'No account yet?',
+  'auth.haveAccount': 'Already have an account?',
+  'auth.toRegister': 'Create one',
+  'auth.toLogin': 'Sign in',
+  'auth.errInvalid': 'Incorrect email or password.',
+  'auth.errEmailTaken': 'An account with this email already exists.',
+  'auth.sessionExpired': 'Your session has ended. Please sign in again.',
+  'auth.signedOutToast': 'You are signed out.',
+  'auth.registeredToast': 'Account created — you are signed in.',
+  'auth.logout': 'Sign out',
+
+  // ---- profile discovery (Phase 3 Stage 0) ---------------------------------
+  'profiles.title': 'Profiles',
+  'profiles.subtitleElderly': 'Your own care profile, as your family sees it.',
+  'profiles.subtitleCaregiver': 'The elderly profiles linked to your account.',
+  'profiles.badgeOwn': 'Your profile',
+  'profiles.badgeLinked': 'Linked profile',
+  'profiles.emptyCaregiverTitle': 'No linked profiles yet',
+  'profiles.emptyCaregiver':
+    'Your account is not linked to any elderly profile. Ask the elderly person’s family to add you from their profile setup.',
+  'profiles.createTitle': 'Create your profile',
+  'profiles.createDesc': 'Your family and caregiver will use these details to reach you.',
+  'profiles.createSubmit': 'Create profile',
+  'profiles.createdToast': 'Profile created.',
+  'profiles.errAge': 'Enter an age between 0 and 130.',
+  'profiles.sectionCaregivers': 'Family caregivers',
+  'profiles.sectionDoctors': 'Doctors',
+  'profiles.none': 'None yet.',
+  'profiles.loadErrorTitle': 'Could not load profiles',
+  'profiles.fldEmail': 'Email',
+  'profiles.fldAge': 'Age',
+  'profiles.fldPhone': 'Phone',
+  'profiles.fldAddress': 'Address',
+  'profiles.timezone': 'Time zone',
+  'profiles.language': 'Language',
 } as const
 
 export type TranslationKey = keyof typeof en
@@ -340,6 +405,8 @@ const hi: Record<TranslationKey, string> = {
   'common.open': 'खोलें',
   'common.notSent': 'नहीं भेजा गया',
   'common.today': 'आज',
+  'common.loading': 'लोड हो रहा है…',
+  'common.retry': 'फिर से कोशिश करें',
   'error.notFoundTitle': 'पृष्ठ नहीं मिला',
   'error.notFoundText': 'यह स्क्रीन इस डेमो में नहीं है। मुखपृष्ठ पर वापस जाएँ।',
 
@@ -349,6 +416,7 @@ const hi: Record<TranslationKey, string> = {
   'nav.companion': 'साथी',
   'nav.talk': 'साथी से बात करें',
   'nav.help': 'मुझे मदद चाहिए',
+  'nav.profiles': 'प्रोफ़ाइल',
 
   'dash.greeting': 'सुप्रभात, {name}',
   'dash.attentionTitle': 'आज ध्यान देने योग्य',
@@ -612,6 +680,68 @@ const hi: Record<TranslationKey, string> = {
   'hp.notice':
     'यह मोड अपने आप किसी से संपर्क नहीं करती। यह सुरक्षित अगले कदम बताती है और देखभाल करने वाले तक पहुँचने देती है।',
   'hp.talkTitle': 'मदद की बातचीत',
+
+  // ---- api errors (Phase 3 Stage 0) ---------------------------------------
+  'api.errNetwork':
+    'सर्वर तक पहुँच नहीं हो पा रही। बैकएंड चालू है या नहीं जाँचें, फिर फिर से कोशिश करें।',
+  'api.errUnauthorized': 'आपका सत्र अब मान्य नहीं है। कृपया फिर से साइन इन करें।',
+  'api.errForbidden': 'आपको यह करने की अनुमति नहीं है।',
+  'api.errNotFound': 'वह जानकारी नहीं मिली।',
+  'api.errConflict': 'यह बदलाव मौजूदा जानकारी से मेल नहीं खाता।',
+  'api.errValidation': 'कृपया हाइलाइट किए गए फ़ील्ड जाँचें और फिर से कोशिश करें।',
+  'api.errUnexpected': 'कुछ गड़बड़ हो गई। कृपया फिर से कोशिश करें।',
+
+  // ---- authentication (Phase 3 Stage 0) ------------------------------------
+  'auth.loginTitle': 'साइन इन करें',
+  'auth.loginSubtitle': 'केयर कॉम्पास में आपका वापस स्वागत है।',
+  'auth.registerTitle': 'खाता बनाएँ',
+  'auth.registerSubtitle': 'चुनें कि आप केयर कॉम्पास का उपयोग कैसे करेंगे।',
+  'auth.fldEmail': 'ईमेल पता',
+  'auth.fldPassword': 'पासवर्ड',
+  'auth.fldName': 'पूरा नाम',
+  'auth.fldRole': 'मैं हूँ',
+  'auth.roleElderly': 'बुज़ुर्ग व्यक्ति (या परिवार का सदस्य जो उनके लिए सेटअप कर रहा है)',
+  'auth.roleCaregiver': 'पारिवारिक देखभाल करने वाला',
+  'auth.roleHint':
+    'बुज़ुर्ग खाते को अपनी देखभाल प्रोफ़ाइल मिलती है। देखभाल करने वाले खाते को वे प्रोफ़ाइल दिखती हैं जो उनका परिवार उनसे जोड़ता है।',
+  'auth.passwordHint': 'कम से कम 8 अक्षर।',
+  'auth.signIn': 'साइन इन करें',
+  'auth.signUp': 'खाता बनाएँ',
+  'auth.noAccount': 'अभी खाता नहीं है?',
+  'auth.haveAccount': 'पहले से खाता है?',
+  'auth.toRegister': 'बनाएँ',
+  'auth.toLogin': 'साइन इन करें',
+  'auth.errInvalid': 'ईमेल या पासवर्ड ग़लत है।',
+  'auth.errEmailTaken': 'इस ईमेल का खाता पहले से मौजूद है।',
+  'auth.sessionExpired': 'आपका सत्र समाप्त हो गया है। कृपया फिर से साइन इन करें।',
+  'auth.signedOutToast': 'आप साइन आउट हो गए हैं।',
+  'auth.registeredToast': 'खाता बन गया — आप साइन इन हैं।',
+  'auth.logout': 'साइन आउट',
+
+  // ---- profile discovery (Phase 3 Stage 0) ---------------------------------
+  'profiles.title': 'प्रोफ़ाइल',
+  'profiles.subtitleElderly': 'आपकी अपनी देखभाल प्रोफ़ाइल, जैसी आपका परिवार देखता है।',
+  'profiles.subtitleCaregiver': 'आपके खाते से जुड़ी बुज़ुर्गों की प्रोफ़ाइल।',
+  'profiles.badgeOwn': 'आपकी प्रोफ़ाइल',
+  'profiles.badgeLinked': 'जुड़ी हुई प्रोफ़ाइल',
+  'profiles.emptyCaregiverTitle': 'अभी कोई जुड़ी प्रोफ़ाइल नहीं',
+  'profiles.emptyCaregiver':
+    'आपका खाता किसी बुज़ुर्ग प्रोफ़ाइल से जुड़ा नहीं है। बुज़ुर्ग व्यक्ति के परिवार से कहें कि वे अपनी प्रोफ़ाइल सेटअप से आपको जोड़ें।',
+  'profiles.createTitle': 'अपनी प्रोफ़ाइल बनाएँ',
+  'profiles.createDesc': 'आपका परिवार और देखभाल करने वाला इन जानकारियों से आप तक पहुँचेगा।',
+  'profiles.createSubmit': 'प्रोफ़ाइल बनाएँ',
+  'profiles.createdToast': 'प्रोफ़ाइल बन गई।',
+  'profiles.errAge': '0 से 130 के बीच की आयु दर्ज करें।',
+  'profiles.sectionCaregivers': 'पारिवारिक देखभाल करने वाले',
+  'profiles.sectionDoctors': 'डॉक्टर',
+  'profiles.none': 'अभी नहीं।',
+  'profiles.loadErrorTitle': 'प्रोफ़ाइल लोड नहीं हो सकीं',
+  'profiles.fldEmail': 'ईमेल',
+  'profiles.fldAge': 'आयु',
+  'profiles.fldPhone': 'फ़ोन',
+  'profiles.fldAddress': 'पता',
+  'profiles.timezone': 'समय क्षेत्र',
+  'profiles.language': 'भाषा',
 }
 
 const bn: Record<TranslationKey, string> = {
@@ -635,6 +765,8 @@ const bn: Record<TranslationKey, string> = {
   'common.open': 'খুলুন',
   'common.notSent': 'পাঠানো হয়নি',
   'common.today': 'আজ',
+  'common.loading': 'লোড হচ্ছে…',
+  'common.retry': 'আবার চেষ্টা করুন',
   'error.notFoundTitle': 'পৃষ্ঠা পাওয়া যায়নি',
   'error.notFoundText': 'এই ডেমোতে সেই পর্দাটি নেই। হোম পর্দায় ফিরে যান।',
 
@@ -644,6 +776,7 @@ const bn: Record<TranslationKey, string> = {
   'nav.companion': 'সঙ্গী',
   'nav.talk': 'সঙ্গীর সাথে কথা বলুন',
   'nav.help': 'আমার সাহায্য দরকার',
+  'nav.profiles': 'প্রোফাইল',
 
   'dash.greeting': 'শুভ সকাল, {name}',
   'dash.attentionTitle': 'আজ যেগুলি দেখা দরকার',
@@ -907,6 +1040,68 @@ const bn: Record<TranslationKey, string> = {
   'hp.notice':
     'এই মোড নিজে থেকে কাউকে যোগাযোগ করে না। এটি নিরাপদ পরবর্তী ধাপ বোঝায় এবং সেবকের সাথে যোগাযোগ করতে দেয়।',
   'hp.talkTitle': 'সাহায্যের কথোপকথন',
+
+  // ---- api errors (Phase 3 Stage 0) ---------------------------------------
+  'api.errNetwork':
+    'সার্ভারে পৌঁছানো যাচ্ছে না। ব্যাকএন্ড চালু আছে কিনা দেখে আবার চেষ্টা করুন।',
+  'api.errUnauthorized': 'আপনার সেশন আর বৈধ নয়। অনুগ্রহ করে আবার সাইন ইন করুন।',
+  'api.errForbidden': 'এটি করার অনুমতি আপনার নেই।',
+  'api.errNotFound': 'সেই তথ্যটি পাওয়া যায়নি।',
+  'api.errConflict': 'এই পরিবর্তনটি বর্তমান তথ্যের সাথে মেলে না।',
+  'api.errValidation': 'হাইলাইট করা ঘরগুলো দেখে আবার চেষ্টা করুন।',
+  'api.errUnexpected': 'কিছু একটা সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।',
+
+  // ---- authentication (Phase 3 Stage 0) ------------------------------------
+  'auth.loginTitle': 'সাইন ইন করুন',
+  'auth.loginSubtitle': 'কেয়ার কম্পাসে আবার স্বাগতম।',
+  'auth.registerTitle': 'একাউন্ট খুলুন',
+  'auth.registerSubtitle': 'কেয়ার কম্পাস কীভাবে ব্যবহার করবেন তা বেছে নিন।',
+  'auth.fldEmail': 'ইমেইল ঠিকানা',
+  'auth.fldPassword': 'পাসওয়ার্ড',
+  'auth.fldName': 'পুরো নাম',
+  'auth.fldRole': 'আমি',
+  'auth.roleElderly': 'বয়স্ক ব্যক্তি (অথবা পরিবারের কেউ তাঁর জন্য সেটআপ করছেন)',
+  'auth.roleCaregiver': 'পারিবারিক সেবক',
+  'auth.roleHint':
+    'বয়স্কদের নিজের সেবা-প্রোফাইল থাকে। সেবকদের সেই প্রোফাইলগুলো দেখা যায় যা তাঁদের পরিবার তাঁদের সাথে যুক্ত করে।',
+  'auth.passwordHint': 'অন্তত ৮ অক্ষর।',
+  'auth.signIn': 'সাইন ইন করুন',
+  'auth.signUp': 'একাউন্ট খুলুন',
+  'auth.noAccount': 'এখনো একাউন্ট নেই?',
+  'auth.haveAccount': 'আগে থেকেই একাউন্ট আছে?',
+  'auth.toRegister': 'খুলুন',
+  'auth.toLogin': 'সাইন ইন করুন',
+  'auth.errInvalid': 'ইমেইল বা পাসওয়ার্ড ভুল।',
+  'auth.errEmailTaken': 'এই ইমেইলের একাউন্ট আগে থেকেই আছে।',
+  'auth.sessionExpired': 'আপনার সেশন শেষ হয়ে গেছে। অনুগ্রহ করে আবার সাইন ইন করুন।',
+  'auth.signedOutToast': 'আপনি সাইন আউট হয়েছেন।',
+  'auth.registeredToast': 'একাউন্ট খোলা হয়েছে — আপনি সাইন ইন করা অবস্থায় আছেন।',
+  'auth.logout': 'সাইন আউট',
+
+  // ---- profile discovery (Phase 3 Stage 0) ---------------------------------
+  'profiles.title': 'প্রোফাইল',
+  'profiles.subtitleElderly': 'আপনার নিজের সেবা-প্রোফাইল, আপনার পরিবার যেভাবে দেখে।',
+  'profiles.subtitleCaregiver': 'আপনার একাউন্টের সাথে যুক্ত বয়স্কদের প্রোফাইল।',
+  'profiles.badgeOwn': 'আপনার প্রোফাইল',
+  'profiles.badgeLinked': 'যুক্ত প্রোফাইল',
+  'profiles.emptyCaregiverTitle': 'এখনো কোনো যুক্ত প্রোফাইল নেই',
+  'profiles.emptyCaregiver':
+    'আপনার একাউন্ট কোনো বয়স্ক প্রোফাইলের সাথে যুক্ত নয়। বয়স্ক ব্যক্তির পরিবারকে বলুন যাতে তাঁরা প্রোফাইল সেটআপ থেকে আপনাকে যুক্ত করেন।',
+  'profiles.createTitle': 'আপনার প্রোফাইল খুলুন',
+  'profiles.createDesc': 'আপনার পরিবার ও সেবক এই তথ্য দিয়ে আপনার সাথে যোগাযোগ করবেন।',
+  'profiles.createSubmit': 'প্রোফাইল খুলুন',
+  'profiles.createdToast': 'প্রোফাইল খোলা হয়েছে।',
+  'profiles.errAge': '০ থেকে ১৩০-এর মধ্যে বয়স লিখুন।',
+  'profiles.sectionCaregivers': 'পারিবারিক সেবক',
+  'profiles.sectionDoctors': 'ডাক্তার',
+  'profiles.none': 'এখনো নেই।',
+  'profiles.loadErrorTitle': 'প্রোফাইল লোড করা যায়নি',
+  'profiles.fldEmail': 'ইমেইল',
+  'profiles.fldAge': 'বয়স',
+  'profiles.fldPhone': 'ফোন',
+  'profiles.fldAddress': 'ঠিকানা',
+  'profiles.timezone': 'সময় অঞ্চল',
+  'profiles.language': 'ভাষা',
 }
 
 export const translations: Record<LanguageCode, Record<TranslationKey, string>> = {

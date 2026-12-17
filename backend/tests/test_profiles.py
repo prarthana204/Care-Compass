@@ -323,3 +323,111 @@ def test_profile_validation_errors(client, family):
         ).status_code
         == 422
     )
+
+
+# ---------------------------------------------------------------------------
+# GET /api/v1/profiles — profile discovery (Phase 3 Stage 0)
+# ---------------------------------------------------------------------------
+
+PROFILE_LIST_KEYS = {
+    "id",
+    "name",
+    "email",
+    "language",
+    "timezone",
+    "age",
+    "phone",
+    "address",
+    "notes",
+    "caregivers",
+    "doctors",
+    "created_at",
+}
+
+
+def test_list_profiles_elderly_sees_own_profile(client, family):
+    """An elderly user receives exactly their own profile (full shape)."""
+    response = client.get("/api/v1/profiles", headers=family["elder_headers"])
+    assert response.status_code == 200
+    profiles = response.json()
+    assert len(profiles) == 1
+    profile = profiles[0]
+    assert profile["id"] == family["profile"]["id"]
+    assert profile["email"] == family["elder"]["email"]
+    assert PROFILE_LIST_KEYS <= set(profile)
+    # The embedded relations ride along with the reused ElderlyProfileOut
+    assert profile["caregivers"][0]["email"] == family["caregiver"]["email"]
+    assert profile["caregivers"][0]["relationship"] == "son"
+
+
+def test_list_profiles_elderly_without_profile_gets_empty_list(client):
+    """A freshly registered elderly user (no profile yet) gets []."""
+    elder = register(client, "elderly", "No Profile Yet")
+    token, _ = login(client, elder["email"])
+    response = client.get("/api/v1/profiles", headers=bearer(token))
+    assert response.status_code == 200
+    assert response.json() == []
+
+
+def test_list_profiles_linked_caregiver_sees_linked_profile(client, family):
+    """A linked caregiver receives the linked profile, and only that one."""
+    response = client.get("/api/v1/profiles", headers=family["caregiver_headers"])
+    assert response.status_code == 200
+    profiles = response.json()
+    assert [p["id"] for p in profiles] == [family["profile"]["id"]]
+    assert profiles[0]["name"] == "Asha Devi"
+
+
+def test_list_profiles_caregiver_with_multiple_links(client, family, stranger):
+    """A caregiver linked to two families receives both profiles."""
+    response = client.post(
+        f"/api/v1/profiles/elderly/{stranger['profile']['id']}/caregivers",
+        headers=stranger["elder_headers"],
+        json={"caregiver_email": family["caregiver"]["email"], "relationship": "neighbour"},
+    )
+    assert response.status_code == 201
+
+    response = client.get("/api/v1/profiles", headers=family["caregiver_headers"])
+    assert response.status_code == 200
+    ids = {p["id"] for p in response.json()}
+    assert ids == {family["profile"]["id"], stranger["profile"]["id"]}
+
+
+def test_list_profiles_unlinked_caregiver_gets_empty_list(client):
+    """A caregiver account with no links receives an empty array, not 403."""
+    caregiver = register(client, "caregiver", "Unlinked Carer")
+    token, _ = login(client, caregiver["email"])
+    response = client.get("/api/v1/profiles", headers=bearer(token))
+    assert response.status_code == 200
+    assert response.json() == []
+
+
+def test_list_profiles_requires_authentication(client):
+    """No token -> 401; malformed token -> 401."""
+    assert client.get("/api/v1/profiles").status_code == 401
+    response = client.get("/api/v1/profiles", headers=bearer("not-a-valid-token"))
+    assert response.status_code == 401
+    # A token signed for a deleted/unknown user is also rejected
+    response = client.get("/api/v1/profiles", headers=bearer("a.b.c"))
+    assert response.status_code == 401
+
+
+def test_list_profiles_never_leaks_other_families(client, family, stranger):
+    """Each account sees exactly its own accessible set."""
+    family_ids = [
+        p["id"]
+        for p in client.get("/api/v1/profiles", headers=family["elder_headers"]).json()
+    ]
+    stranger_ids = [
+        p["id"]
+        for p in client.get("/api/v1/profiles", headers=stranger["elder_headers"]).json()
+    ]
+    assert family_ids == [family["profile"]["id"]]
+    assert stranger_ids == [stranger["profile"]["id"]]
+
+    # The family's caregiver must not see the stranger's profile either
+    cg_ids = [
+        p["id"]
+        for p in client.get("/api/v1/profiles", headers=family["caregiver_headers"]).json()
+    ]
+    assert cg_ids == [family["profile"]["id"]]

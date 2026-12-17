@@ -1,7 +1,9 @@
 """Elderly profile, caregiver association and doctor contact endpoints.
 
 Access rules: the owning elderly user or a linked caregiver may read/update;
-anyone else receives 403; a missing profile receives 404.
+anyone else receives 403; a missing profile receives 404. `GET /` lists the
+profiles the caller may access (own profile for elderly users, linked
+profiles for caregivers) without exposing anyone else's data.
 """
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -24,11 +26,28 @@ from ..services.profiles import (
     add_caregiver,
     add_doctor,
     create_own_profile,
+    list_profiles_for_user,
     serialize_profile,
     update_profile,
 )
 
 router = APIRouter(prefix="/api/v1/profiles", tags=["profiles"])
+
+
+@router.get("", response_model=list[ElderlyProfileOut])
+def list_profiles(
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> list[dict]:
+    """List every elderly profile the caller may access.
+
+    Discovery endpoint for the frontend after login (Phase 3 Stage 0):
+    an elderly user receives their own profile, a caregiver receives all
+    profiles linked to their account, and a caregiver with no links
+    receives an empty array. Unauthenticated callers get 401; no profile
+    outside the caller's access can ever appear in the result.
+    """
+    return [serialize_profile(profile) for profile in list_profiles_for_user(db, user)]
 
 
 @router.post(

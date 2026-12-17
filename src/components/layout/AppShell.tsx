@@ -1,13 +1,16 @@
-import { NavLink, Outlet } from 'react-router-dom'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import {
   CalendarDays,
   HeartHandshake,
   House,
   ListChecks,
+  LogOut,
   MessageCircleHeart,
   ShieldAlert,
+  UserRound,
 } from 'lucide-react'
 import { useLanguage } from '../../i18n/LanguageContext'
+import { useAuth } from '../../auth/AuthContext'
 import { APP_NAME, APP_WORKING_LABEL } from '../../config/app'
 import { LanguageSwitcher } from './LanguageSwitcher'
 import { buttonStyles } from '../ui/buttonStyles'
@@ -44,6 +47,12 @@ function navClass(isActive: boolean, compact: boolean): string {
 
 export function AppShell() {
   const { t } = useLanguage()
+  const { user, logout } = useAuth()
+  const { pathname } = useLocation()
+  // /profiles performs real API writes as of Stage 0, so the "nothing is
+  // saved online" demo note would be false there — show it only on the
+  // mock/demo screens. Stage 6 will revisit this per live screen.
+  const isLiveScreen = pathname === '/profiles'
 
   return (
     <div className="flex min-h-screen flex-col bg-canvas">
@@ -71,6 +80,27 @@ export function AppShell() {
           </NavLink>
 
           <div className="ml-auto flex items-center gap-2.5 sm:gap-3">
+            {user && (
+              <>
+                <NavLink
+                  to="/profiles"
+                  className={buttonStyles('ghost', 'md', 'shrink-0')}
+                  aria-label={t('nav.profiles')}
+                >
+                  <UserRound className="size-5" aria-hidden="true" />
+                  <span className="hidden max-w-36 truncate xl:inline">{user.name}</span>
+                </NavLink>
+                <button
+                  type="button"
+                  onClick={logout}
+                  className={buttonStyles('secondary', 'md', 'shrink-0')}
+                  aria-label={t('auth.logout')}
+                >
+                  <LogOut className="size-5" aria-hidden="true" />
+                  <span className="hidden lg:inline">{t('auth.logout')}</span>
+                </button>
+              </>
+            )}
             <div className="hidden sm:block">
               <LanguageSwitcher compact />
             </div>
@@ -108,9 +138,11 @@ export function AppShell() {
           <div className="flex flex-wrap items-start justify-between gap-5">
             <div className="max-w-xl">
               <p className="text-[1.05rem] font-bold text-ink">{APP_NAME}</p>
-              <p className="mt-1 text-[1rem] leading-relaxed text-muted">
-                {t('common.demoBanner')}
-              </p>
+              {!isLiveScreen && (
+                <p className="mt-1 text-[1rem] leading-relaxed text-muted">
+                  {t('common.demoBanner')}
+                </p>
+              )}
             </div>
             <div className="sm:w-72">
               <LanguageSwitcher />

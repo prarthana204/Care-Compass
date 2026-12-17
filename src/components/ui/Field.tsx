@@ -57,6 +57,10 @@ interface TextFieldProps {
   required?: boolean
   placeholder?: string
   inputMode?: 'text' | 'tel' | 'email' | 'numeric'
+  /** Optional field name (helps browser autofill identify the input). */
+  name?: string
+  /** Autofill hint, e.g. `current-password` on the sign-in form. */
+  autoComplete?: string
 }
 
 export function TextField({
@@ -70,6 +74,8 @@ export function TextField({
   required,
   placeholder,
   inputMode,
+  name,
+  autoComplete,
 }: TextFieldProps) {
   return (
     <Field id={id} label={label} error={error} hint={hint} required={required}>
@@ -78,6 +84,8 @@ export function TextField({
         type={type}
         value={value}
         inputMode={inputMode}
+        name={name}
+        autoComplete={autoComplete}
         placeholder={placeholder}
         required={required}
         aria-invalid={error ? true : undefined}

@@ -1,7 +1,7 @@
 """Elderly profile, caregiver association and doctor contact logic."""
 
 from fastapi import HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from ..models import CaregiverLink, DoctorContact, ElderlyProfile, User
@@ -63,6 +63,32 @@ def update_profile(
     db.commit()
     db.refresh(profile)
     return profile
+
+
+def list_profiles_for_user(db: Session, user: User) -> list[ElderlyProfile]:
+    """Every elderly profile the user is authorized to act on.
+
+    - An elderly user receives their OWN profile (0 or 1 — profiles are
+      1:1 with elderly accounts).
+    - A caregiver receives every profile linked to their account through
+      `caregiver_links`; a caregiver with no links receives an empty list.
+    - Anyone else's profile can never appear: authorization is enforced
+      by construction of this query, not by filtering afterwards.
+    """
+    linked = select(CaregiverLink.elderly_profile_id).where(
+        CaregiverLink.caregiver_user_id == user.id
+    )
+    stmt = (
+        select(ElderlyProfile)
+        .where(
+            or_(
+                ElderlyProfile.user_id == user.id,
+                ElderlyProfile.id.in_(linked),
+            )
+        )
+        .order_by(ElderlyProfile.id)
+    )
+    return list(db.scalars(stmt).unique().all())
 
 
 def serialize_profile(profile: ElderlyProfile) -> dict:

@@ -193,6 +193,7 @@ backend/
 
 | Method | Path | Description |
 | --- | --- | --- |
+| `GET` | *(root — `GET /api/v1/profiles`)* | **Profile discovery:** list every elderly profile the caller may access — the own profile for an elderly user, all linked profiles for a caregiver, an empty array when there are none (401 unauthenticated) |
 | `POST` | `/elderly` | Register the caller's own elderly profile (elderly role) |
 | `GET` | `/elderly/{id}` | Read a profile (owner or linked caregiver) |
 | `PUT` | `/elderly/{id}` | Update a profile (owner or linked caregiver; **timezone changes are owner-only** — a caregiver gets 403) |
