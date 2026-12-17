@@ -28,9 +28,20 @@ def test_iana_validation_supports_kolkata():
     assert not is_valid_timezone(None)
 
 
-def test_resolve_timezone_falls_back_to_app_setting_then_utc():
-    # Tests do not set TIMEZONE, so the app default is UTC.
+def test_resolve_timezone_falls_back_to_app_setting_then_utc(monkeypatch):
+    # The app default is Asia/Kolkata (new-account default) and wins when
+    # no (or an invalid) zone is given.
     assert str(resolve_timezone("Asia/Kolkata")) == "Asia/Kolkata"
+    assert str(resolve_timezone("bogus/zone")) == "Asia/Kolkata"
+    assert str(resolve_timezone(None)) == "Asia/Kolkata"
+    # ...and if the app default itself were invalid, UTC is the last resort.
+    from types import SimpleNamespace
+
+    import app.timezones as tz_module
+
+    monkeypatch.setattr(
+        tz_module, "get_settings", lambda: SimpleNamespace(timezone="Mars/Olympus")
+    )
     assert str(resolve_timezone("bogus/zone")) == "UTC"
     assert str(resolve_timezone(None)) == "UTC"
 
@@ -54,11 +65,51 @@ def test_today_for_profile_owner_uses_owners_zone_not_callers():
 
 # --- API level --------------------------------------------------------------
 
-def test_registration_defaults_timezone_to_app_setting(client):
+def test_registration_defaults_timezone_to_asia_kolkata(client):
+    """New accounts must default to Asia/Kolkata (final correction #3)."""
+    # The code default itself (independent of any .env / env override)
+    from app.config import Settings
+
+    assert Settings.model_fields["timezone"].default == "Asia/Kolkata"
+
     user = register(client, "elderly", "Asha Devi")
-    assert user["timezone"] == "UTC"  # TIMEZONE env unset -> app default
+    assert user["timezone"] == "Asia/Kolkata"  # TIMEZONE env unset -> app default
     token, _ = login(client, user["email"])
     me = client.get("/api/v1/auth/me", headers=bearer(token)).json()
+    assert me["timezone"] == "Asia/Kolkata"
+
+
+def test_new_accounts_default_zone_drives_local_day(client):
+    """A fresh account's default zone determines its calendar day."""
+    user = register(client, "elderly", "Kavi Rao")
+    token, _ = login(client, user["email"])
+    headers = bearer(token)
+    profile = client.post(
+        "/api/v1/profiles/elderly", headers=headers, json={"age": 70}
+    ).json()
+
+    ist_today = datetime.now(ZoneInfo("Asia/Kolkata")).date()
+    response = client.get(
+        f"/api/v1/routines/tasks?elderly_profile_id={profile['id']}",
+        headers=headers,
+    )
+    assert response.status_code == 200
+    assert response.json()["date"] == ist_today.isoformat()
+
+
+def test_existing_accounts_keep_their_timezone(client, family):
+    """Changing the default must not touch existing accounts' stored zone."""
+    # The fixture elder was explicitly set to UTC before the default change
+    # (mimicking an account created under the old default).
+    me = client.get("/api/v1/auth/me", headers=family["elder_headers"]).json()
+    assert me["timezone"] == "UTC"
+
+    # A brand-new account created now defaults to Asia/Kolkata...
+    fresh = register(client, "elderly", "Fresh User")
+    assert fresh["timezone"] == "Asia/Kolkata"
+
+    # ...without rewriting the existing account's value
+    me = client.get("/api/v1/auth/me", headers=family["elder_headers"]).json()
     assert me["timezone"] == "UTC"
 
 
@@ -97,6 +148,17 @@ def test_profile_timezone_validation(client, family):
         json={"timezone": "Asia/Kolkata"},
     )
     assert response.status_code == 200
+
+    # Invalid zones are also rejected when creating a profile
+    fresh = register(client, "elderly", "Zone Picker")
+    token, _ = login(client, fresh["email"])
+    response = client.post(
+        "/api/v1/profiles/elderly",
+        headers=bearer(token),
+        json={"age": 65, "timezone": "Not/AZone"},
+    )
+    assert response.status_code == 422
+    assert "Asia/Kolkata" in response.text
 
 
 def test_default_dates_resolve_in_elderly_timezone_not_callers(client, family):

@@ -68,6 +68,16 @@ def create_family(client, name: str = "Asha Devi") -> dict:
     assert response.status_code == 201, response.text
     profile = response.json()
 
+    # Pin the fixture elder to UTC so date-sensitive tests are deterministic
+    # regardless of the new-account default (Asia/Kolkata).
+    response = client.put(
+        f"/api/v1/profiles/elderly/{profile['id']}",
+        headers=headers,
+        json={"timezone": "UTC"},
+    )
+    assert response.status_code == 200, response.text
+    profile = response.json()
+
     caregiver = register(client, "caregiver", "Ravi Kumar")
     cg_token, _ = login(client, caregiver["email"])
     cg_headers = bearer(cg_token)
@@ -98,6 +108,15 @@ def create_stranger_family(client) -> dict:
         json={"age": 70, "address": "99 Other Lane"},
     )
     assert response.status_code == 201, response.text
+    profile = response.json()
+
+    # Pinned to UTC for deterministic dates (see create_family).
+    response = client.put(
+        f"/api/v1/profiles/elderly/{profile['id']}",
+        headers=headers,
+        json={"timezone": "UTC"},
+    )
+    assert response.status_code == 200, response.text
     profile = response.json()
 
     caregiver = register(client, "caregiver", "Arjun Sen")

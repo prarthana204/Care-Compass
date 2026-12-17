@@ -60,9 +60,24 @@ def get_profile(
 def update_profile_endpoint(
     data: ElderlyProfileUpdate,
     profile: ElderlyProfile = Depends(get_accessible_profile),
+    user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> dict:
-    """Update profile fields (name/language live on the linked user row)."""
+    """Update profile fields (name/language/timezone live on the linked user row).
+
+    Accessible to the owner and linked caregivers for ordinary details, but
+    the TIMEZONE (the day-boundary zone) is owner-only: a caregiver may not
+    change sensitive ownership/security settings. Unknown fields such as
+    `user_id`, `email` or `password` are not part of this schema and are
+    ignored by validation, so ownership and credentials can never be
+    altered through this endpoint.
+    """
+    fields = data.model_dump(exclude_unset=True)
+    if fields.get("timezone") is not None and profile.user_id != user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Timezone changes are controlled by the elderly profile owner",
+        )
     update_profile(db, profile, data)
     db.refresh(profile)
     return serialize_profile(profile)

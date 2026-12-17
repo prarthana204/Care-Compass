@@ -45,10 +45,11 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = 60 * 12
 
     # Default IANA timezone for new accounts and fallback for "today"
-    # computations when a user has no zone (e.g. UTC or Asia/Kolkata).
-    # Per-user zones live in users.timezone and win over this value.
-    # Existing stored dates are NEVER converted when this changes.
-    timezone: str = "UTC"
+    # computations when a user has no zone. New accounts default to
+    # Asia/Kolkata (Phase 2 final correction #3); per-user zones live in
+    # users.timezone and win over this value. Existing accounts KEEP their
+    # stored timezone — changing this setting never rewrites stored dates.
+    timezone: str = "Asia/Kolkata"
 
     @model_validator(mode="after")
     def _ensure_secret_key(self) -> "Settings":

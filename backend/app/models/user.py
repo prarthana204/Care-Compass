@@ -36,9 +36,15 @@ class User(Base):
     role: Mapped[str] = mapped_column(String(20), nullable=False)  # UserRole values
     language: Mapped[str] = mapped_column(String(2), nullable=False, default="en")  # Language values
     # IANA timezone (e.g. Asia/Kolkata) used to resolve the local day for
-    # default-dated requests. Additive Phase-2-review column; existing rows
-    # keep 'UTC' — stored dates are not converted.
-    timezone: Mapped[str] = mapped_column(String(40), nullable=False, default="UTC")
+    # default-dated requests. New accounts default to Asia/Kolkata
+    # (config.TIMEZONE); EXISTING rows keep whatever value they already
+    # have — no stored dates are ever converted.
+    timezone: Mapped[str] = mapped_column(
+        String(40),
+        nullable=False,
+        default="Asia/Kolkata",
+        server_default="Asia/Kolkata",
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime, nullable=False, default=utcnow
     )

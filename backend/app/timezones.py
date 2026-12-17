@@ -10,7 +10,8 @@ Consistent rules (documented in BACKEND_PHASE2_REVIEW_REPORT.md §2):
    timezone settings change.
 3. **"Today" is resolved through a zone** — when a request omits a date, the
    local day is computed from the elderly profile owner's IANA timezone
-   (`users.timezone`), falling back to the `TIMEZONE` app setting, then UTC.
+   (`users.timezone`), falling back to the `TIMEZONE` app setting
+   (default `Asia/Kolkata`), then UTC.
 4. IANA names via `zoneinfo` (standard library) — `Asia/Kolkata` works with
    no hardcoded offsets, so DST or offset changes are handled by tzdata.
 """

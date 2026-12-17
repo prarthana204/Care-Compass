@@ -2,9 +2,43 @@
 
 from datetime import date, datetime
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator
+
+from ..models.appointment import REQUEST_SENT, STAGE_REQUEST_SENT
 
 TIME_PATTERN = r"^([01]?\d|2[0-3]):[0-5]\d( ?[AaPp][Mm])?$"
+
+# Truthful, frontend-compatible display status for every workflow stage.
+# Consent (`consent`), email delivery (`request_status`) and doctor
+# confirmation (`stage == confirmed`) are three separate things:
+# - `ready_to_send` is labelled "ready to send" because NO email has been
+#   dispatched by this backend;
+# - "Email sent" appears ONLY if a future provider integration sets
+#   `request_status = sent` (impossible through any endpoint in this phase).
+_DISPLAY_BY_STAGE: dict[str, tuple[str, str]] = {
+    "day1Reminder": ("day1_reminder", "Booking reminder due"),
+    "day3Question": ("day3_question", "Confirmation question due"),
+    "elderlyNoResponse": ("no_response", "No answer from the elderly person"),
+    "requestDeclined": ("request_declined", "Appointment request declined"),
+    "awaitingDoctorReply": ("awaiting_doctor_reply", "Awaiting doctor's reply"),
+    "confirmed": ("confirmed", "Appointment confirmed by the doctor"),
+    "bookedDirectly": ("booked_directly", "Visit booked directly"),
+}
+
+
+def cycle_display(stage: str, request_status: str) -> tuple[str, str]:
+    """`(display_status, display_label)` — the user-facing status.
+
+    The label is derived ONLY from persisted state; it never claims an
+    email was sent unless a provider confirmed delivery (`sent`).
+    """
+    if stage == STAGE_REQUEST_SENT:
+        if request_status == REQUEST_SENT:
+            return "email_sent", "Email sent"  # provider-confirmed only
+        if request_status == "ready_to_send":
+            return "ready_to_send", "Appointment request ready to send"
+        return "not_sent", "Appointment request not sent"
+    return _DISPLAY_BY_STAGE.get(stage, (stage, stage))
 
 
 class ScheduleIn(BaseModel):
@@ -81,6 +115,29 @@ class CycleOut(BaseModel):
     created_at: datetime
     updated_at: datetime
     events: list[AppointmentEventOut] = []
+
+    @computed_field
+    @property
+    def display_status(self) -> str:
+        """Machine-readable status for the UI (`ready_to_send`, `confirmed`, …)."""
+        return cycle_display(self.stage, self.request_status)[0]
+
+    @computed_field
+    @property
+    def display_label(self) -> str:
+        """Human-readable status — truthful about email delivery.
+
+        E.g. `ready_to_send` → "Appointment request ready to send";
+        "Email sent" only ever appears when `request_status == sent`.
+        """
+        return cycle_display(self.stage, self.request_status)[1]
+
+    @computed_field
+    @property
+    def email_sent(self) -> bool:
+        """True only when an email provider confirmed delivery (never in
+        this phase — no provider is integrated)."""
+        return self.request_status == REQUEST_SENT
 
 
 class AnswerRequest(BaseModel):

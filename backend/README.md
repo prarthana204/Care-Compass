@@ -46,7 +46,7 @@ cp .env.example .env          # macOS / Linux
 | `DATABASE_URL` | `sqlite:///./care_compass.db` | SQLAlchemy database URL (SQLite for now) |
 | `SECRET_KEY` | *(empty → random per start)* | HS256 signing key for auth tokens — set a stable value in `.env` for shared environments |
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | `720` | Access-token lifetime (default 12 h) |
-| `TIMEZONE` | `UTC` | Default IANA timezone for new accounts and fallback for "today" computations (e.g. `Asia/Kolkata`); each user can override it |
+| `TIMEZONE` | `Asia/Kolkata` | Default IANA timezone for new accounts and fallback for "today" computations; each user can override it |
 
 `.env` is ignored by git (see `.gitignore`); `.env.example` is safe to commit.
 **Never put API keys or credentials in the repository.**
@@ -65,8 +65,14 @@ cp .env.example .env          # macOS / Linux
 - IANA names are validated with the standard-library `zoneinfo` (the `tzdata`
   package supplies the database on Windows). `Asia/Kolkata` works with no
   hardcoded offsets.
-- Existing rows keep `UTC` after migration `687b74f0ee52`; no stored dates
-  were changed.
+- New accounts default to **`Asia/Kolkata`** (`TIMEZONE` setting + column
+  default, migration `6fde28833ae0`); **existing accounts keep whatever
+  zone they already have** and no stored dates were changed. Changing a
+  zone never rewrites stored dates — only future "today" computations use
+  the new zone.
+- The timezone is **owner-controlled**: linked caregivers may edit ordinary
+  profile details but a `timezone` change from a non-owner is rejected
+  (403).
 
 ## Database migrations (Alembic)
 
@@ -133,7 +139,8 @@ backend/
 ├── alembic/              # migrations
 │   └── versions/         # revision scripts (initial schema: 16330c61daaf,
 │                         # users.timezone: 687b74f0ee52,
-│                         # report snapshots: 62c5fbe93494)
+│                         # report snapshots: 62c5fbe93494,
+│                         # default zone Asia/Kolkata: 6fde28833ae0)
 ├── app/
 │   ├── main.py           # app factory, CORS, lifespan, error handling
 │   ├── config.py         # pydantic-settings (env + .env)
@@ -161,7 +168,8 @@ backend/
     ├── test_appointments.py # schedules + full state machine
     ├── test_tasks.py     # tasks, completion/undo, provisional reports
     ├── test_reports.py   # immutable snapshots, finalization, amendments
-    ├── test_timezones.py # IANA validation, local-day resolution, stored dates
+    ├── test_timezones.py # IANA validation, Asia/Kolkata default, stored dates
+    ├── test_permissions.py # owner-only grants, timezone, security, scopes
     └── test_conversations.py # session/message storage, ownership
 ```
 
@@ -187,7 +195,7 @@ backend/
 | --- | --- | --- |
 | `POST` | `/elderly` | Register the caller's own elderly profile (elderly role) |
 | `GET` | `/elderly/{id}` | Read a profile (owner or linked caregiver) |
-| `PUT` | `/elderly/{id}` | Update a profile (owner or linked caregiver) |
+| `PUT` | `/elderly/{id}` | Update a profile (owner or linked caregiver; **timezone changes are owner-only** — a caregiver gets 403) |
 | `POST` | `/elderly/{id}/caregivers` | Link a caregiver account by email (**owner only** — a linked caregiver cannot grant access) |
 | `GET` | `/elderly/{id}/caregivers` | List linked caregivers |
 | `POST` | `/elderly/{id}/doctors` | Store a doctor contact |
@@ -215,6 +223,18 @@ There is **no endpoint that marks a request as sent**: `request_status`
 tracks `none` → `ready_to_send` after consent, while the `sent` value is
 reserved for a future email-provider integration that may only set it after
 confirmed delivery. Stage transitions and consent rules are unchanged.
+
+Every cycle also carries a **truthful, frontend-compatible display status**
+derived from persisted state:
+
+| Field | Meaning |
+| --- | --- |
+| `display_status` | Machine key: `ready_to_send`, `not_sent`, `email_sent`, `confirmed`, `awaiting_doctor_reply`, `day1_reminder`, `day3_question`, `no_response`, `request_declined`, `booked_directly` |
+| `display_label` | Human label — exactly **"Appointment request ready to send"** for a consented request; "Email sent" appears **only** if `request_status` is ever `sent` (provider-confirmed) |
+| `email_sent` | `true` only when a provider confirmed delivery (always `false` in this phase) |
+
+Consent (`consent`), email delivery (`request_status`) and doctor
+confirmation (`stage == confirmed`) remain three separate states.
 
 ### Routines (`/api/v1/routines`)
 

@@ -27,6 +27,10 @@ os.environ["DATABASE_URL"] = f"sqlite:///{os.path.join(_TEST_DIR, 'test.db')}"
 os.environ["ENVIRONMENT"] = "test"
 # Fixed test-only secret so tokens round-trip within the test process.
 os.environ["SECRET_KEY"] = "test-only-secret-key-not-for-production"
+# Pin the app default zone so tests never depend on a developer's .env.
+# The product default is Asia/Kolkata (final correction #3); fixture
+# accounts pin their own zones explicitly for deterministic dates.
+os.environ["TIMEZONE"] = "Asia/Kolkata"
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402

@@ -501,3 +501,173 @@ def test_unknown_cycle_and_schedule_404(client, family):
         client.get("/api/v1/appointments/schedules/999999", headers=headers).status_code
         == 404
     )
+
+
+# --- Final correction #2: truthful status labels -----------------------------
+
+
+def test_consent_yes_shows_ready_to_send_display_label(client, family):
+    """After Yes: status is ready_to_send, labelled truthfully (not "Email sent")."""
+    headers = family["elder_headers"]
+    profile_id = family["profile"]["id"]
+    cycle = create_cycle(client, headers, profile_id)
+    client.post(f"/api/v1/appointments/cycles/{cycle['id']}/day3-due", headers=headers)
+
+    response = client.post(
+        f"/api/v1/appointments/cycles/{cycle['id']}/answer",
+        headers=headers,
+        json={"answer": "yes"},
+    )
+    assert response.status_code == 200
+    c = response.json()["cycle"]
+
+    # Consent and email delivery are separate states
+    assert c["consent"] == "yes"
+    assert c["request_status"] == "ready_to_send"
+    assert c["stage"] == "requestSent"  # internal stage preserved for the UI
+
+    # Truthful, frontend-compatible display status
+    assert c["display_status"] == "ready_to_send"
+    assert c["display_label"] == "Appointment request ready to send"
+    assert c["email_sent"] is False
+    assert c["display_label"] != "Email sent"
+
+
+def test_display_status_for_every_workflow_stage(client, family):
+    """Each stage carries its own truthful display_status/display_label."""
+    headers = family["elder_headers"]
+    profile_id = family["profile"]["id"]
+
+    def assert_display(cycle, status_key, label):
+        assert cycle["display_status"] == status_key, cycle
+        assert cycle["display_label"] == label, cycle
+
+    # Full yes-path: day1 -> day3 -> no answer -> reask -> yes -> await -> confirmed
+    cycle = create_cycle(client, headers, profile_id)
+    assert_display(cycle, "day1_reminder", "Booking reminder due")
+
+    c = client.post(
+        f"/api/v1/appointments/cycles/{cycle['id']}/day3-due", headers=headers
+    ).json()["cycle"]
+    assert_display(c, "day3_question", "Confirmation question due")
+
+    c = client.post(
+        f"/api/v1/appointments/cycles/{cycle['id']}/answer",
+        headers=headers,
+        json={"answer": "no_response"},
+    ).json()["cycle"]
+    assert_display(c, "no_response", "No answer from the elderly person")
+
+    client.post(f"/api/v1/appointments/cycles/{cycle['id']}/reask", headers=headers)
+    c = client.post(
+        f"/api/v1/appointments/cycles/{cycle['id']}/answer",
+        headers=headers,
+        json={"answer": "yes"},
+    ).json()["cycle"]
+    assert_display(c, "ready_to_send", "Appointment request ready to send")
+    assert c["email_sent"] is False
+
+    c = client.post(
+        f"/api/v1/appointments/cycles/{cycle['id']}/await-reply", headers=headers
+    ).json()["cycle"]
+    assert_display(c, "awaiting_doctor_reply", "Awaiting doctor's reply")
+    assert c["request_status"] == "ready_to_send"  # still not dispatched
+    assert c["email_sent"] is False
+
+    # Doctor confirmation is separate from email delivery
+    c = client.post(
+        f"/api/v1/appointments/cycles/{cycle['id']}/doctor-reply",
+        headers=headers,
+        json={"reply_text": "Confirmed for 5 Nov 10:30"},
+    ).json()["cycle"]
+    assert_display(c, "confirmed", "Appointment confirmed by the doctor")
+    assert c["request_status"] == "ready_to_send"  # confirmation ≠ email sent
+    assert c["email_sent"] is False
+
+    c = client.post(
+        f"/api/v1/appointments/cycles/{cycle['id']}/restart", headers=headers
+    ).json()["cycle"]
+    assert_display(c, "day1_reminder", "Booking reminder due")
+
+    # Direct booking
+    other = create_cycle(client, headers, profile_id)
+    c = client.post(
+        f"/api/v1/appointments/cycles/{other['id']}/book-directly", headers=headers
+    ).json()["cycle"]
+    assert_display(c, "booked_directly", "Visit booked directly")
+
+    # Refusal
+    third = create_cycle(client, headers, profile_id)
+    client.post(f"/api/v1/appointments/cycles/{third['id']}/day3-due", headers=headers)
+    c = client.post(
+        f"/api/v1/appointments/cycles/{third['id']}/answer",
+        headers=headers,
+        json={"answer": "no"},
+    ).json()["cycle"]
+    assert_display(c, "request_declined", "Appointment request declined")
+    assert c["email_sent"] is False
+
+
+def test_email_sent_label_never_appears_without_provider_confirmation(
+    client, family
+):
+    """"Email sent" may only ever follow request_status == `sent`.
+
+    No endpoint in this phase can produce `sent`, so across the entire
+    workflow (and its history) the label must stay truthful.
+    """
+    headers = family["elder_headers"]
+    profile_id = family["profile"]["id"]
+    cycle = create_cycle(client, headers, profile_id)
+    client.post(f"/api/v1/appointments/cycles/{cycle['id']}/day3-due", headers=headers)
+
+    seen = []
+    responses = [
+        client.post(
+            f"/api/v1/appointments/cycles/{cycle['id']}/answer",
+            headers=headers,
+            json={"answer": "yes"},
+        ),
+        client.post(
+            f"/api/v1/appointments/cycles/{cycle['id']}/await-reply", headers=headers
+        ),
+        client.post(
+            f"/api/v1/appointments/cycles/{cycle['id']}/doctor-reply",
+            headers=headers,
+            json={"reply_text": "Confirmed"},
+        ),
+    ]
+    for response in responses:
+        assert response.status_code == 200, response.text
+        seen.append(response.json()["cycle"])
+
+    # Also read the cycle and the history list back
+    seen.append(
+        client.get(
+            f"/api/v1/appointments/cycles/{cycle['id']}", headers=headers
+        ).json()
+    )
+    seen.extend(
+        client.get(
+            f"/api/v1/appointments/cycles?elderly_profile_id={profile_id}",
+            headers=headers,
+        ).json()
+    )
+
+    for c in seen:
+        # Nothing in this phase ever sets `sent` (no email provider exists)
+        assert c["request_status"] != "sent", c
+        assert c["email_sent"] is False, c
+        # And a label may only claim delivery when delivery was confirmed
+        if c["display_label"] == "Email sent":
+            assert c["request_status"] == "sent", c
+        # The ready-state label is the exact required wording
+        if c["request_status"] == "ready_to_send" and c["stage"] == "requestSent":
+            assert c["display_label"] == "Appointment request ready to send", c
+
+    # No event or notification text claims a dispatched email either
+    events = client.get(
+        f"/api/v1/appointments/cycles/{cycle['id']}", headers=headers
+    ).json()["events"]
+    for event in events:
+        assert "Email sent" not in event["detail"], event
