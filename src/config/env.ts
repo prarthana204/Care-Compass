@@ -10,12 +10,8 @@
  * client, not in the bundle.
  */
 
-/** Raw value as provided by Vite (typed loosely so tests can run without Vite). */
-const meta = import.meta as unknown as { env?: Record<string, unknown> }
-const raw: unknown = meta.env?.VITE_API_BASE_URL
-
-/** Trimmed value, or '' when unset/blank/not a string. */
-const configured: string = typeof raw === 'string' ? raw.trim() : ''
+/** Trimmed value as provided by Vite, or '' when unset/blank. */
+const configured = (import.meta.env.VITE_API_BASE_URL ?? '').trim()
 
 /**
  * Base URL of the Care Compass backend, without a trailing slash.
