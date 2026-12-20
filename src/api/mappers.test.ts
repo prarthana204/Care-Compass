@@ -16,6 +16,9 @@ import {
   toProfileList,
   toProfileUpdateBody,
   toRegisterBody,
+  toReport,
+  toReportStatus,
+  toReportSummaryEntry,
   toRole,
   toSchedule,
   toScheduleCreateBody,
@@ -29,6 +32,8 @@ import type {
   WireChecklist,
   WireCompletionAction,
   WireElderlyProfile,
+  WireReport,
+  WireReportSummaryEntry,
   WireSchedule,
   WireTask,
   WireUser,
@@ -402,4 +407,169 @@ test('sortChecklistTasks orders by minutes then id without mutating input', () =
     input.map((task) => task.id),
     [3, 9, 2],
   )
+})
+
+// ---------------------------------------------------------------------------
+// Daily reports (Phase 3 Stage 3)
+// ---------------------------------------------------------------------------
+
+test('toReportStatus narrows the backend status honestly', () => {
+  assert.equal(toReportStatus('not_reported'), 'not_reported')
+  assert.equal(toReportStatus('verified'), 'verified')
+  assert.equal(toReportStatus('self_reported'), 'self_reported')
+  // Anything unknown is a completion but may never be shown as verified.
+  assert.equal(toReportStatus('reported_by_someone'), 'self_reported')
+  assert.equal(toReportStatus(''), 'self_reported')
+})
+
+const wireReportFinalized: WireReport = {
+  date: '2026-12-19',
+  timezone: 'Asia/Kolkata',
+  generated_at: '2026-12-19T15:30:00',
+  summary: { total: 2, completed: 1, missing: 1, self_reported: 1, verified: 0 },
+  rows: [
+    {
+      task_id: 5,
+      title: 'Take blood-pressure medicine',
+      time_label: '8:00 AM',
+      notes: 'One tablet, after breakfast.',
+      status: 'self_reported',
+      reported_at: '2026-12-19T02:35:00',
+      reported_by: 'Sunita',
+      reported_by_user_id: 3,
+    },
+    {
+      task_id: 7,
+      title: 'Take diabetes medicine',
+      time_label: '8:00 PM',
+      notes: '',
+      status: 'not_reported',
+      reported_at: null,
+      reported_by: null,
+      reported_by_user_id: null,
+    },
+  ],
+  finalized: true,
+  finalized_at: '2026-12-19T16:00:00',
+  finalized_by: 'Ravi',
+  schema_version: 1,
+  content_hash: 'abc123',
+  amendments: [
+    {
+      id: 9,
+      report_date: '2026-12-19',
+      reason: 'Task added after the fact',
+      recorded_by: 'Ravi',
+      created_at: '2026-12-19T17:00:00',
+    },
+  ],
+}
+
+test('toReport maps a full snapshot: counts, rows, instants and amendments', () => {
+  const report = toReport(wireReportFinalized)
+  assert.equal(report.date, '2026-12-19')
+  assert.equal(report.timezone, 'Asia/Kolkata')
+  assert.equal(report.generatedAt, '2026-12-19T15:30:00Z')
+  // Server counts pass through untouched — never recalculated client-side.
+  assert.deepEqual(report.summary, {
+    total: 2,
+    completed: 1,
+    missing: 1,
+    selfReported: 1,
+    verified: 0,
+  })
+  // Backend row order (minutes, id) is preserved as-is.
+  assert.deepEqual(
+    report.rows.map((row) => row.taskId),
+    [5, 7],
+  )
+  assert.deepEqual(report.rows[0], {
+    taskId: 5,
+    title: 'Take blood-pressure medicine',
+    timeLabel: '8:00 AM',
+    notes: 'One tablet, after breakfast.',
+    status: 'self_reported',
+    reportedAt: '2026-12-19T02:35:00Z',
+    reportedBy: 'Sunita',
+    reportedByUserId: 3,
+  })
+  assert.equal(report.rows[1].status, 'not_reported')
+  assert.equal(report.rows[1].reportedAt, null)
+  assert.equal(report.finalized, true)
+  assert.equal(report.finalizedAt, '2026-12-19T16:00:00Z')
+  assert.equal(report.finalizedBy, 'Ravi')
+  assert.equal(report.schemaVersion, 1)
+  assert.equal(report.contentHash, 'abc123')
+  assert.deepEqual(report.amendments, [
+    {
+      id: 9,
+      reportDate: '2026-12-19',
+      reason: 'Task added after the fact',
+      recordedBy: 'Ravi',
+      createdAt: '2026-12-19T17:00:00Z',
+    },
+  ])
+})
+
+test('toReport keeps a provisional snapshot honest (nulls stay null)', () => {
+  const provisional: WireReport = {
+    ...wireReportFinalized,
+    finalized: false,
+    finalized_at: null,
+    finalized_by: null,
+    schema_version: null,
+    content_hash: null,
+    amendments: [],
+    rows: [
+      {
+        ...wireReportFinalized.rows[0],
+        // Only a server-sent `verified` may map to verified.
+        status: 'verified',
+      },
+    ],
+    summary: { total: 1, completed: 1, missing: 0, self_reported: 0, verified: 1 },
+  }
+  const report = toReport(provisional)
+  assert.equal(report.finalized, false)
+  assert.equal(report.finalizedAt, null)
+  assert.equal(report.finalizedBy, null)
+  assert.equal(report.schemaVersion, null)
+  assert.equal(report.contentHash, null)
+  assert.deepEqual(report.amendments, [])
+  assert.equal(report.rows[0].status, 'verified')
+  // An unknown status on the same shape still never claims verification.
+  assert.equal(toReportStatus('done-ish'), 'self_reported')
+})
+
+test('toReport maps a day with no activity as an empty provisional report', () => {
+  const empty: WireReport = {
+    date: '2026-11-01',
+    timezone: 'Asia/Kolkata',
+    generated_at: '2026-11-01T15:30:00',
+    summary: { total: 0, completed: 0, missing: 0, self_reported: 0, verified: 0 },
+    rows: [],
+    finalized: false,
+    finalized_at: null,
+    finalized_by: null,
+    schema_version: null,
+    content_hash: null,
+    amendments: [],
+  }
+  const report = toReport(empty)
+  assert.equal(report.rows.length, 0)
+  assert.equal(report.summary.total, 0)
+  assert.equal(report.finalized, false)
+  assert.equal(report.date, '2026-11-01')
+})
+
+test('toReportSummaryEntry maps history rows and an empty list', () => {
+  const wire: WireReportSummaryEntry[] = [
+    { date: '2026-12-19', completed: 3, total: 7, finalized: true },
+    { date: '2026-12-18', completed: 2, total: 7, finalized: false },
+  ]
+  const entries = wire.map(toReportSummaryEntry)
+  assert.deepEqual(entries[0], { date: '2026-12-19', completed: 3, total: 7, finalized: true })
+  assert.equal(entries[1].finalized, false)
+  // An account with no activity/snapshots gets an empty history, not an error.
+  assert.deepEqual([].map(toReportSummaryEntry), [])
 })

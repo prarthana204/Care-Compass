@@ -19,6 +19,16 @@
  * 404 (unknown profile/task), 422 (validation — `title`, `time_label`,
  * `minutes` field keys) — all normalized by `errors.ts`.
  *
+ * Daily report contracts (Phase 3 Stage 3, verified in
+ * PHASE3_STAGE3_INSPECTION.md §2):
+ *   GET  /api/v1/routines/reports?elderly_profile_id={id}[&start&end]
+ *        → 200 ReportSummaryOut[] (history; default range = elder-local
+ *          last 30 days, newest first, days with activity or snapshots)
+ *   GET  /api/v1/routines/reports/{day}?elderly_profile_id={id}
+ *        → 200 ReportOut (never 404s — an empty provisional day is valid)
+ *   POST /api/v1/routines/reports/finalize?elderly_profile_id={id}&day={day}
+ *        → 201 ReportOut | 409 already finalized | 422 future date
+ *
  * The caller must always pass the selected profile id from
  * `SetupDataContext` — never a hardcoded id (Stage 1 rule).
  */
@@ -27,6 +37,8 @@ import { request } from './client'
 import {
   toChecklist,
   toCompletionAction,
+  toReport,
+  toReportSummaryEntry,
   toTask,
   toTaskCreateBody,
   toTaskUpdateBody,
@@ -35,10 +47,14 @@ import type {
   Checklist,
   ChecklistTask,
   CompletionActionResult,
+  DailyReport,
+  ReportSummaryEntry,
   TaskCreateInput,
   TaskUpdateInput,
   WireChecklist,
   WireCompletionAction,
+  WireReport,
+  WireReportSummaryEntry,
   WireTask,
 } from './types'
 
@@ -106,4 +122,44 @@ export async function undoCompletion(
     { method: 'DELETE' },
   )
   return toCompletionAction(wire)
+}
+
+/**
+ * Report history for a profile — newest first. With no range the backend
+ * uses its own default (elder-local today back 30 days) and only returns
+ * days with completions or report snapshots.
+ */
+export async function fetchReportSummaries(
+  profileId: number,
+): Promise<ReportSummaryEntry[]> {
+  const wire = await request<WireReportSummaryEntry[]>('/api/v1/routines/reports', {
+    query: { elderly_profile_id: profileId },
+  })
+  return wire.map(toReportSummaryEntry)
+}
+
+/**
+ * One day's report. The backend never 404s here: a day without activity
+ * comes back as a valid provisional report with empty `rows`. `day` is a
+ * calendar date (YYYY-MM-DD) in the elderly person's timezone.
+ */
+export async function fetchReport(profileId: number, day: string): Promise<DailyReport> {
+  const wire = await request<WireReport>(`/api/v1/routines/reports/${day}`, {
+    query: { elderly_profile_id: profileId },
+  })
+  return toReport(wire)
+}
+
+/**
+ * Freeze a provisional report into an immutable snapshot (POST …/finalize).
+ * The explicit `day` lets the user finalize any past date, not only today.
+ * 409 = already finalized (never overwrite), 422 = future date — both
+ * surface through the normalized `ApiError`.
+ */
+export async function finalizeReport(profileId: number, day: string): Promise<DailyReport> {
+  const wire = await request<WireReport>('/api/v1/routines/reports/finalize', {
+    method: 'POST',
+    query: { elderly_profile_id: profileId, day },
+  })
+  return toReport(wire)
 }

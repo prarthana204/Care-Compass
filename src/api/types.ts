@@ -212,6 +212,68 @@ export interface WireCompletionAction {
 }
 
 // ---------------------------------------------------------------------------
+// Daily reports (Phase 3 Stage 3) — backend/app/schemas/routines.py
+// ---------------------------------------------------------------------------
+
+/** `ReportRowOut` — one task's line inside a daily report snapshot. */
+export interface WireReportRow {
+  task_id: number
+  title: string
+  time_label: string
+  notes: string
+  /** Free-form backend string: `self_reported` | `verified` | `not_reported`. */
+  status: string
+  /** Naive-UTC instant or null (never normalized here — see `toUtcInstant`). */
+  reported_at: string | null
+  reported_by: string | null
+  reported_by_user_id: number | null
+}
+
+/**
+ * `ReportOut.summary` — server-computed counts. Typed with the exact keys
+ * `report_payload` writes; the UI must always render these numbers as-is.
+ */
+export interface WireReportCounts {
+  total: number
+  completed: number
+  missing: number
+  self_reported: number
+  verified: number
+}
+
+/** `ReportAmendmentOut` — a correction recorded on a (finalized) report. */
+export interface WireReportAmendment {
+  id: number
+  report_date: string
+  reason: string
+  recorded_by: string | null
+  created_at: string
+}
+
+/** `ReportOut` — GET /api/v1/routines/reports/{day} and POST …/reports/finalize. */
+export interface WireReport {
+  date: string
+  timezone: string
+  generated_at: string
+  summary: WireReportCounts
+  rows: WireReportRow[]
+  finalized: boolean
+  finalized_at: string | null
+  finalized_by: string | null
+  schema_version: number | null
+  content_hash: string | null
+  amendments: WireReportAmendment[]
+}
+
+/** `ReportSummaryOut` — one entry of GET /api/v1/routines/reports (history). */
+export interface WireReportSummaryEntry {
+  date: string
+  completed: number
+  total: number
+  finalized: boolean
+}
+
+// ---------------------------------------------------------------------------
 // Domain types — camelCase, what the UI consumes
 // ---------------------------------------------------------------------------
 
@@ -397,4 +459,81 @@ export interface CompletionActionResult {
   completion: TaskCompletionDetail | null
   created: boolean
   undone: boolean
+}
+
+// ---------------------------------------------------------------------------
+// Daily report domain types (Phase 3 Stage 3)
+// ---------------------------------------------------------------------------
+
+/**
+ * Verification state of one report row. The backend currently only ever
+ * produces `self_reported` and `not_reported` — `verified` exists in the
+ * contract but is never claimed by this UI unless the server sends it.
+ */
+export type ReportRowStatus = 'self_reported' | 'verified' | 'not_reported'
+
+/** One task's line in a day's report (domain view of ReportRowOut). */
+export interface ReportRow {
+  taskId: number
+  title: string
+  timeLabel: string
+  notes: string
+  status: ReportRowStatus
+  /** UTC instant (naive-UTC backend value normalized with `Z`) or null. */
+  reportedAt: string | null
+  reportedBy: string | null
+  reportedByUserId: number | null
+}
+
+/** Server-computed report counts — always rendered exactly as received. */
+export interface ReportCounts {
+  total: number
+  completed: number
+  missing: number
+  selfReported: number
+  verified: number
+}
+
+/** A correction recorded against a report (domain view of ReportAmendmentOut). */
+export interface ReportAmendment {
+  id: number
+  /** Elderly person's local date the amendment belongs to (YYYY-MM-DD). */
+  reportDate: string
+  reason: string
+  recordedBy: string | null
+  /** UTC instant normalized with `Z`. */
+  createdAt: string
+}
+
+/**
+ * One day's report snapshot (domain view of ReportOut).
+ *
+ * `finalized === true` means the backend froze this snapshot: it is an
+ * immutable historical record (insert-only — no update/delete path exists).
+ */
+export interface DailyReport {
+  /** Elderly person's local date (YYYY-MM-DD). */
+  date: string
+  /** IANA timezone the date was resolved in. */
+  timezone: string
+  /** UTC instant normalized with `Z`. */
+  generatedAt: string
+  summary: ReportCounts
+  /** Backend-ordered rows (minutes, then id) — never re-sorted client-side. */
+  rows: ReportRow[]
+  finalized: boolean
+  /** UTC instant normalized with `Z`, or null while provisional. */
+  finalizedAt: string | null
+  finalizedBy: string | null
+  schemaVersion: number | null
+  contentHash: string | null
+  amendments: ReportAmendment[]
+}
+
+/** One entry of the historical reports list (domain view of ReportSummaryOut). */
+export interface ReportSummaryEntry {
+  date: string
+  completed: number
+  total: number
+  finalized: boolean
 }

@@ -13,11 +13,17 @@ import type {
   Checklist,
   ChecklistTask,
   CompletionActionResult,
+  DailyReport,
   DoctorContact,
   DoctorCreateInput,
   ElderlyProfileDetail,
   ProfileCreateInput,
   ProfileUpdateInput,
+  ReportAmendment,
+  ReportCounts,
+  ReportRow,
+  ReportRowStatus,
+  ReportSummaryEntry,
   ScheduleDetail,
   ScheduleFrequency,
   ScheduleInput,
@@ -36,6 +42,11 @@ import type {
   WireProfileCreateRequest,
   WireProfileUpdateRequest,
   WireRegisterRequest,
+  WireReport,
+  WireReportAmendment,
+  WireReportCounts,
+  WireReportRow,
+  WireReportSummaryEntry,
   WireRole,
   WireSchedule,
   WireScheduleCreateRequest,
@@ -303,4 +314,85 @@ export function toTaskUpdateBody(input: TaskUpdateInput): WireTaskUpdateRequest 
  */
 export function sortChecklistTasks(tasks: ChecklistTask[]): ChecklistTask[] {
   return [...tasks].sort((a, b) => a.minutes - b.minutes || a.id - b.id)
+}
+
+// ---------------------------------------------------------------------------
+// Daily reports (Phase 3 Stage 3)
+// ---------------------------------------------------------------------------
+
+/**
+ * Narrow the backend's free-form row status to the three contract values.
+ *
+ * Anything that is not explicitly `not_reported` or `verified` is treated
+ * as a completion and rendered honestly as `self_reported` — a value the
+ * backend does not produce may never be shown as independently verified.
+ */
+export function toReportStatus(value: string): ReportRowStatus {
+  if (value === 'not_reported') return 'not_reported'
+  if (value === 'verified') return 'verified'
+  return 'self_reported'
+}
+
+export function toReportRow(wire: WireReportRow): ReportRow {
+  return {
+    taskId: wire.task_id,
+    title: wire.title,
+    timeLabel: wire.time_label,
+    notes: wire.notes,
+    status: toReportStatus(wire.status),
+    reportedAt: wire.reported_at !== null ? toUtcInstant(wire.reported_at) : null,
+    reportedBy: wire.reported_by,
+    reportedByUserId: wire.reported_by_user_id,
+  }
+}
+
+export function toReportAmendment(wire: WireReportAmendment): ReportAmendment {
+  return {
+    id: wire.id,
+    reportDate: wire.report_date,
+    reason: wire.reason,
+    recordedBy: wire.recorded_by,
+    createdAt: toUtcInstant(wire.created_at),
+  }
+}
+
+/**
+ * Full report snapshot (GET /reports/{day} and POST /reports/finalize).
+ * Row order comes from the backend (minutes, id) and is preserved as-is;
+ * summary counts are taken from the server, never recomputed here.
+ */
+export function toReport(wire: WireReport): DailyReport {
+  return {
+    date: wire.date,
+    timezone: wire.timezone,
+    generatedAt: toUtcInstant(wire.generated_at),
+    summary: toReportCounts(wire.summary),
+    rows: wire.rows.map(toReportRow),
+    finalized: wire.finalized,
+    finalizedAt: wire.finalized_at !== null ? toUtcInstant(wire.finalized_at) : null,
+    finalizedBy: wire.finalized_by,
+    schemaVersion: wire.schema_version,
+    contentHash: wire.content_hash,
+    amendments: wire.amendments.map(toReportAmendment),
+  }
+}
+
+function toReportCounts(wire: WireReportCounts): ReportCounts {
+  return {
+    total: wire.total,
+    completed: wire.completed,
+    missing: wire.missing,
+    selfReported: wire.self_reported,
+    verified: wire.verified,
+  }
+}
+
+/** One entry of the report history list (GET /reports). */
+export function toReportSummaryEntry(wire: WireReportSummaryEntry): ReportSummaryEntry {
+  return {
+    date: wire.date,
+    completed: wire.completed,
+    total: wire.total,
+    finalized: wire.finalized,
+  }
 }

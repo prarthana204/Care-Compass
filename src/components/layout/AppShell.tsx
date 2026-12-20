@@ -49,16 +49,18 @@ export function AppShell() {
   const { t } = useLanguage()
   const { user, logout } = useAuth()
   const { pathname } = useLocation()
-  // Screens backed by real API writes (Stage 0: /profiles, Stage 1:
-  // /appointments/setup, Stage 2: /routine and /routine/tasks) — the
-  // "nothing is saved online" demo note would be false there, so it only
-  // shows on the mock/demo screens (the sample report tab keeps it).
+  // Screens backed by real API writes/reads (Stage 0: /profiles, Stage 1:
+  // /appointments/setup, Stage 2: /routine and /routine/tasks, Stage 3:
+  // /routine/report) — the "nothing is saved online" demo note would be
+  // false there, so it only shows on the mock/demo screens (the sample
+  // report section carries its own demo banner instead).
   // Later stages will revisit this per live screen.
   const isLiveScreen =
     pathname === '/profiles' ||
     pathname === '/appointments/setup' ||
     pathname === '/routine' ||
-    pathname === '/routine/tasks'
+    pathname === '/routine/tasks' ||
+    pathname === '/routine/report'
 
   return (
     <div className="flex min-h-screen flex-col bg-canvas">

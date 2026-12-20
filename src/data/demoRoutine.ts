@@ -1,14 +1,28 @@
 import type { DailyTask } from './types'
-import { DEMO_TODAY_ISO } from '../config/app'
+// Explicit `.ts` so the pure Node test runner can resolve it too (Vite and
+// tsc both accept it — `allowImportingTsExtensions`).
+import { DEMO_TODAY_ISO } from '../config/app.ts'
 
 /**
- * Demo-only sample data for the family report tab (`/routine/report`).
+ * Demo-only sample data for the SAMPLE report section of the family report
+ * tab (`/routine/report`).
  *
- * The report tab is a clearly labelled SAMPLE (its own "Mock data" pill,
- * demo banner and footer note stay visible) — it must not read the live
- * checklist. Everything real lives in `RoutineDataContext` (Stage 2).
- * No real people or data are used.
+ * Stage 3: the report page shows the real backend report first; this module
+ * powers the clearly labelled "Sample report" card below it (its own pill,
+ * banner, fictional person and simulated Share button). The sample must
+ * never be presented as an actual user's report, never be finalized and
+ * never mix into backend report responses or history. No real people or
+ * data are used.
  */
+
+/**
+ * The fictional person the sample describes (Stage 3 decision 9) — kept
+ * deliberately separate from any real profile in `SetupDataContext`.
+ */
+export const demoReportPerson = {
+  name: 'Ashwini Sharma',
+  age: 78,
+}
 
 export const demoRoutineTasks: DailyTask[] = [
   {
