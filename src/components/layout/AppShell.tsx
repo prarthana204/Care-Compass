@@ -50,10 +50,15 @@ export function AppShell() {
   const { user, logout } = useAuth()
   const { pathname } = useLocation()
   // Screens backed by real API writes (Stage 0: /profiles, Stage 1:
-  // /appointments/setup) — the "nothing is saved online" demo note would be
-  // false there, so it only shows on the mock/demo screens. Later stages
-  // will revisit this per live screen.
-  const isLiveScreen = pathname === '/profiles' || pathname === '/appointments/setup'
+  // /appointments/setup, Stage 2: /routine and /routine/tasks) — the
+  // "nothing is saved online" demo note would be false there, so it only
+  // shows on the mock/demo screens (the sample report tab keeps it).
+  // Later stages will revisit this per live screen.
+  const isLiveScreen =
+    pathname === '/profiles' ||
+    pathname === '/appointments/setup' ||
+    pathname === '/routine' ||
+    pathname === '/routine/tasks'
 
   return (
     <div className="flex min-h-screen flex-col bg-canvas">

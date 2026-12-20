@@ -6,17 +6,20 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { mockCompletions, mockCycle, mockTasks } from '../data/mockData'
+import { mockCycle } from '../data/mockData'
 import { isValidTransition } from '../data/cycleTransitions'
 import { DEMO_VISIT_DATE_LABEL, DEMO_VISIT_TIME } from '../config/app'
-import type { AppointmentCycle, CycleStage, DailyTask } from '../data/types'
+import type { AppointmentCycle, CycleStage } from '../data/types'
 
 /**
- * In-memory demo state for the appointment cycle, routine tasks and
- * completions. Nothing is persisted or sent anywhere.
+ * In-memory demo state for the appointment cycle. Nothing is persisted
+ * or sent anywhere.
  *
  * Profile / caregiver / doctor / schedule setup data is real API state
- * and lives in `SetupDataContext` (Phase 3 Stage 1) — never here.
+ * and lives in `SetupDataContext` (Phase 3 Stage 1); daily tasks and
+ * completions are real API state in `RoutineDataContext` (Phase 3
+ * Stage 2). Neither flows through here — the sample report keeps its
+ * own demo data in `src/data/demoRoutine.ts`.
  */
 
 interface AppStateValue {
@@ -24,25 +27,14 @@ interface AppStateValue {
   setCycleStage: (stage: CycleStage) => void
   nudgeCaregiver: () => void
   restartCycle: () => void
-  tasks: DailyTask[]
-  addTask: (task: Omit<DailyTask, 'id'>) => void
-  updateTask: (id: string, task: Omit<DailyTask, 'id'>) => void
-  removeTask: (id: string) => void
-  completions: Record<string, string>
-  toggleCompletion: (taskId: string) => void
-  resetDay: () => void
 }
 
 const AppStateContext = createContext<AppStateValue | null>(null)
 
 const REPLY_TEXT = `Dear Anita, thank you for the request. Ramesh Patel can be seen on ${DEMO_VISIT_DATE_LABEL} at ${DEMO_VISIT_TIME} am. Please bring the last blood-pressure readings. — City Heart Clinic (demo reply)`
 
-const clock = () => new Date().toISOString()
-
 export function AppStateProvider({ children }: { children: ReactNode }) {
   const [cycle, setCycle] = useState<AppointmentCycle>(mockCycle)
-  const [tasks, setTasks] = useState<DailyTask[]>(mockTasks)
-  const [completions, setCompletions] = useState<Record<string, string>>(mockCompletions)
 
   const appendLog = (
     current: AppointmentCycle,
@@ -160,62 +152,14 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     setCycleStage('day1Reminder')
   }, [setCycleStage])
 
-  const addTask = useCallback((task: Omit<DailyTask, 'id'>) => {
-    setTasks((current) => [...current, { ...task, id: `task-${Date.now()}` }])
-  }, [])
-
-  const updateTask = useCallback((id: string, task: Omit<DailyTask, 'id'>) => {
-    setTasks((current) => current.map((item) => (item.id === id ? { ...task, id } : item)))
-  }, [])
-
-  const removeTask = useCallback((id: string) => {
-    setTasks((current) => current.filter((item) => item.id !== id))
-    setCompletions((current) => {
-      if (!(id in current)) return current
-      const next = { ...current }
-      delete next[id]
-      return next
-    })
-  }, [])
-
-  const toggleCompletion = useCallback((taskId: string) => {
-    setCompletions((current) => {
-      const next = { ...current }
-      if (next[taskId]) delete next[taskId]
-      else next[taskId] = clock()
-      return next
-    })
-  }, [])
-
-  const resetDay = useCallback(() => setCompletions({}), [])
-
   const value = useMemo<AppStateValue>(
     () => ({
       cycle,
       setCycleStage,
       nudgeCaregiver,
       restartCycle,
-      tasks,
-      addTask,
-      updateTask,
-      removeTask,
-      completions,
-      toggleCompletion,
-      resetDay,
     }),
-    [
-      cycle,
-      setCycleStage,
-      nudgeCaregiver,
-      restartCycle,
-      tasks,
-      addTask,
-      updateTask,
-      removeTask,
-      completions,
-      toggleCompletion,
-      resetDay,
-    ],
+    [cycle, setCycleStage, nudgeCaregiver, restartCycle],
   )
 
   return <AppStateContext.Provider value={value}>{children}</AppStateContext.Provider>

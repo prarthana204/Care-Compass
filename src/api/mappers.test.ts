@@ -1,9 +1,13 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
+  sortChecklistTasks,
   toAuthUser,
   toCaregiver,
   toCaregiverLinkBody,
+  toChecklist,
+  toCompletion,
+  toCompletionAction,
   toDoctor,
   toDoctorCreateBody,
   toLanguage,
@@ -17,8 +21,18 @@ import {
   toScheduleCreateBody,
   toScheduleList,
   toScheduleUpdateBody,
+  toTaskCreateBody,
+  toTaskUpdateBody,
+  toUtcInstant,
 } from './mappers.ts'
-import type { WireElderlyProfile, WireSchedule, WireUser } from './types.ts'
+import type {
+  WireChecklist,
+  WireCompletionAction,
+  WireElderlyProfile,
+  WireSchedule,
+  WireTask,
+  WireUser,
+} from './types.ts'
 
 const wireUser: WireUser = {
   id: 7,
@@ -231,4 +245,161 @@ test('toCaregiverLinkBody renames the email field to caregiver_email', () => {
     caregiver_email: 'c@example.com',
     relationship: 'son',
   })
+})
+
+// ---------------------------------------------------------------------------
+// Daily-routine tasks (Phase 3 Stage 2)
+// ---------------------------------------------------------------------------
+
+const wireTaskDone: WireTask = {
+  id: 5,
+  elderly_profile_id: 14,
+  title: 'Take blood-pressure medicine',
+  time_label: '8:00 AM',
+  notes: 'One tablet, after breakfast.',
+  minutes: 480,
+  active: true,
+  completed: true,
+  completion: {
+    id: 11,
+    task_id: 5,
+    completed_date: '2026-12-20',
+    reported_at: '2026-12-20T10:30:00',
+    verification_status: 'self_reported',
+  },
+}
+
+const wireTaskPending: WireTask = {
+  id: 6,
+  elderly_profile_id: 14,
+  title: 'Eat breakfast',
+  time_label: '8:30 AM',
+  notes: '',
+  minutes: 510,
+  active: true,
+  completed: false,
+  completion: null,
+}
+
+test('toTaskCreateBody always sends minutes and active:true', () => {
+  assert.deepEqual(
+    toTaskCreateBody({ title: 'Walk', timeLabel: '9:30 AM', notes: '', minutes: 570 }),
+    { title: 'Walk', time_label: '9:30 AM', notes: '', minutes: 570, active: true },
+  )
+})
+
+test('toTaskUpdateBody always carries minutes and never sends active', () => {
+  const body = toTaskUpdateBody({
+    title: 'Walk',
+    timeLabel: 'Through the day',
+    notes: 'sip often',
+    minutes: 1440,
+  })
+  assert.deepEqual(body, {
+    title: 'Walk',
+    time_label: 'Through the day',
+    notes: 'sip often',
+    minutes: 1440,
+  })
+  assert.equal('active' in body, false)
+})
+
+test('toUtcInstant normalizes naive backend UTC timestamps', () => {
+  assert.equal(toUtcInstant('2026-12-20T10:30:00'), '2026-12-20T10:30:00Z')
+  assert.equal(toUtcInstant('2026-12-20T10:30:00.123456'), '2026-12-20T10:30:00.123456Z')
+  assert.equal(toUtcInstant('2026-12-20T10:30:00Z'), '2026-12-20T10:30:00Z')
+  assert.equal(toUtcInstant('2026-12-20T10:30:00+05:30'), '2026-12-20T10:30:00+05:30')
+  assert.equal(toUtcInstant(''), '')
+})
+
+test('toCompletion maps the record, normalizes reported_at and narrows status', () => {
+  const completion = toCompletion(wireTaskDone.completion!)
+  assert.deepEqual(completion, {
+    id: 11,
+    taskId: 5,
+    completedDate: '2026-12-20',
+    reportedAt: '2026-12-20T10:30:00Z',
+    verificationStatus: 'self_reported',
+  })
+  // An unexpected status must never be rendered as independently verified.
+  assert.equal(
+    toCompletion({ ...wireTaskDone.completion!, verification_status: 'something-else' })
+      .verificationStatus,
+    'self_reported',
+  )
+})
+
+test('toChecklist maps the day, backend counts and nested tasks', () => {
+  const wire: WireChecklist = {
+    date: '2026-12-20',
+    tasks: [wireTaskDone, wireTaskPending],
+    completed_count: 1,
+    active_count: 2,
+  }
+  const checklist = toChecklist(wire)
+  assert.equal(checklist.date, '2026-12-20')
+  assert.equal(checklist.completedCount, 1)
+  assert.equal(checklist.activeCount, 2)
+  assert.equal(checklist.tasks.length, 2)
+  assert.equal(checklist.tasks[0].id, 5)
+  assert.equal(checklist.tasks[0].completed, true)
+  assert.equal(checklist.tasks[0].completion?.reportedAt, '2026-12-20T10:30:00Z')
+  assert.equal(checklist.tasks[0].elderlyProfileId, 14)
+  assert.equal(checklist.tasks[1].completion, null)
+})
+
+test('toCompletionAction maps created and undone server responses', () => {
+  const created: WireCompletionAction = {
+    task_id: 5,
+    date: '2026-12-20',
+    completed: true,
+    completion: wireTaskDone.completion!,
+    created: true,
+    undone: false,
+  }
+  const result = toCompletionAction(created)
+  assert.equal(result.taskId, 5)
+  assert.equal(result.date, '2026-12-20')
+  assert.equal(result.completed, true)
+  assert.equal(result.created, true)
+  assert.equal(result.undone, false)
+  assert.equal(result.completion?.reportedAt, '2026-12-20T10:30:00Z')
+
+  const undone: WireCompletionAction = {
+    task_id: 6,
+    date: '2026-12-20',
+    completed: false,
+    completion: null,
+    created: false,
+    undone: true,
+  }
+  const undoneResult = toCompletionAction(undone)
+  assert.equal(undoneResult.completion, null)
+  assert.equal(undoneResult.undone, true)
+})
+
+test('sortChecklistTasks orders by minutes then id without mutating input', () => {
+  const base = {
+    elderlyProfileId: 14,
+    title: 'Task',
+    timeLabel: '8:00 AM',
+    notes: '',
+    active: true,
+    completed: false,
+    completion: null,
+  }
+  const a = { ...base, id: 3, minutes: 600 }
+  const b = { ...base, id: 9, minutes: 480 }
+  const c = { ...base, id: 2, minutes: 480 }
+  const input = [a, b, c]
+  const sorted = sortChecklistTasks(input)
+  assert.deepEqual(
+    sorted.map((task) => task.id),
+    [2, 9, 3],
+  )
+  assert.notEqual(sorted, input)
+  assert.deepEqual(
+    input.map((task) => task.id),
+    [3, 9, 2],
+  )
 })

@@ -1,6 +1,5 @@
 import { Send } from 'lucide-react'
 import { useLanguage } from '../../i18n/LanguageContext'
-import { useAppState } from '../../state/AppState'
 import { useSetupData } from '../../state/SetupDataContext'
 import { useAuth } from '../../auth/AuthContext'
 import { useToast } from '../../state/ToastProvider'
@@ -11,6 +10,7 @@ import { Card, PageHeader } from '../../components/ui/Card'
 import { RoutineTabs } from './RoutineTabs'
 import { localized } from '../../i18n/translations'
 import { DEMO_TODAY } from '../../config/app'
+import { demoRoutineCompletions, demoRoutineTasks } from '../../data/demoRoutine'
 
 function timeFromIso(iso: string, lang: 'en' | 'hi' | 'bn'): string {
   try {
@@ -27,7 +27,10 @@ export function RoutineReportPage() {
   const { notify } = useToast()
   const { user } = useAuth()
   const { profile } = useSetupData()
-  const { tasks, completions } = useAppState()
+  // Sample/demo report (Q2): reads only its own demo data — never the
+  // live checklist in RoutineDataContext.
+  const tasks = demoRoutineTasks
+  const completions = demoRoutineCompletions
   const reportName = profile?.name ?? user?.name ?? ''
 
   const activeTasks = tasks.slice().sort((a, b) => a.minutes - b.minutes)

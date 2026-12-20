@@ -12,7 +12,7 @@ import {
   Users,
 } from 'lucide-react'
 import { useLanguage } from '../../i18n/LanguageContext'
-import { useAppState } from '../../state/AppState'
+import { useRoutineData } from '../../state/RoutineDataContext'
 import { useSetupData } from '../../state/SetupDataContext'
 import { useAuth } from '../../auth/AuthContext'
 import { describeApiError } from '../../api/errors'
@@ -23,14 +23,16 @@ import { buttonStyles } from '../../components/ui/buttonStyles'
 import { Card, CardText, CardTitle, PageHeader } from '../../components/ui/Card'
 import { LoadingRow } from '../../components/ui/LoadingRow'
 import { DEMO_DENTAL_DATE, DEMO_TODAY } from '../../config/app'
+import { formatChecklistDate } from '../../i18n/format'
 import { localized } from '../../i18n/translations'
 
 /**
- * Dashboard (Phase 3 Stage 1): the greeting comes from the signed-in
- * account and the contact cards come from the selected elderly profile
- * via `SetupDataContext` — loading, error, no-profile and
- * no-selection states are all shown explicitly. Routine progress and the
- * attention list remain demo data (Stage 1 scope, D8).
+ * Dashboard (Phase 3 Stage 1 + Stage 2): the greeting comes from the
+ * signed-in account and the contact cards come from the selected elderly
+ * profile via `SetupDataContext`. Routine progress and the tasks entry of
+ * the attention list come from the API checklist (`RoutineDataContext`,
+ * Q1) with explicit loading / error / no-profile states — mock task
+ * numbers are never shown. Other demo dates stay (Stage 1, D8).
  */
 
 export function DashboardPage() {
@@ -43,11 +45,15 @@ export function DashboardPage() {
     profile,
     reload,
   } = useSetupData()
-  const { tasks, completions } = useAppState()
+  const { status: routineStatus, checklist } = useRoutineData()
 
-  const totalTasks = tasks.filter((task) => task.active).length
-  const doneTasks = tasks.filter((task) => completions[task.id]).length
-  const missing = totalTasks - doneTasks
+  // Routine progress is API-backed (Stage 2, Q1): explicit states only —
+  // mock task numbers are never displayed.
+  const routineReady = routineStatus === 'ready' && checklist !== null
+  const routinePending = status === 'idle' || status === 'loading' || routineStatus === 'loading'
+  const totalTasks = routineReady ? checklist.activeCount : 0
+  const doneTasks = routineReady ? checklist.completedCount : 0
+  const missing = routineReady ? totalTasks - doneTasks : 0
 
   // Greet the signed-in account (API-backed); elderly accounts and their
   // profile share the same name, so the historic greeting is unchanged.
@@ -74,10 +80,18 @@ export function DashboardPage() {
       icon: ListChecks,
       title: t('dash.cardRoutineTitle'),
       desc: t('dash.cardRoutineDesc'),
-      badge: (
+      badge: routineReady ? (
         <Badge tone={missing > 0 ? 'info' : 'success'} wrap>
           {t('rt.progress', { done: doneTasks, total: totalTasks })}
         </Badge>
+      ) : routinePending ? (
+        <Badge tone="neutral" wrap>
+          {t('common.loading')}
+        </Badge>
+      ) : (
+        // Loading failed / no profile selected / no selection: hide rather
+        // than show numbers that might be wrong (Q1).
+        null
       ),
     },
     {
@@ -91,7 +105,9 @@ export function DashboardPage() {
 
   const attention: { text: string; tone: 'warning' | 'info' | 'success' }[] = [
     { text: t('dash.attention.appointment'), tone: 'warning' },
-    ...(missing > 0 ? [{ text: t('dash.attention.tasks', { count: missing }), tone: 'info' as const }] : []),
+    ...(routineReady && missing > 0
+      ? [{ text: t('dash.attention.tasks', { count: missing }), tone: 'info' as const }]
+      : []),
     { text: t('dash.attention.dental', { date: localized(DEMO_DENTAL_DATE, lang) }), tone: 'success' },
   ]
 
@@ -276,10 +292,19 @@ export function DashboardPage() {
 
         <Card className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-[1.08rem] font-bold text-ink">
-              {t('rt.progress', { done: doneTasks, total: totalTasks })}
-            </p>
-            <p className="text-[1rem] text-muted">{localized(DEMO_TODAY, lang)}</p>
+            {routineReady ? (
+              <>
+                <p className="text-[1.08rem] font-bold text-ink">
+                  {t('rt.progress', { done: doneTasks, total: totalTasks })}
+                </p>
+                {/* The elderly person's local day, straight from the API (Q5). */}
+                <p className="text-[1rem] text-muted">{formatChecklistDate(checklist.date, lang)}</p>
+              </>
+            ) : routinePending ? (
+              <LoadingRow />
+            ) : (
+              <p className="text-[1rem] text-muted">{t('rt.progressUnavailable')}</p>
+            )}
           </div>
           <Link to="/routine" className={buttonStyles('secondary', 'lg')}>
             {t('rt.tabToday')}

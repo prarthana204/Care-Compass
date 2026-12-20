@@ -1,10 +1,9 @@
-import type { AppointmentCycle, AppointmentRecord, DailyTask } from './types'
+import type { AppointmentCycle, AppointmentRecord } from './types'
 import {
   DEMO_DENTAL_VISIT_LABEL,
   DEMO_KEY_DATES,
   DEMO_NEXT_VISIT_LABEL,
   DEMO_PAST_VISIT_LABEL,
-  DEMO_TODAY_ISO,
   DEMO_VISIT_DATE,
   DEMO_VISIT_DATE_LABEL,
   DEMO_VISIT_TIME,
@@ -16,6 +15,9 @@ import {
  *
  * The former profile / caregiver / doctor / schedule seeds were retired in
  * Phase 3 Stage 1 — that data now comes from the API (SetupDataContext).
+ * The daily-routine task/completion seeds were retired in Phase 3
+ * Stage 2 — live tasks come from the API (RoutineDataContext) and the
+ * sample report keeps its own copy in `demoRoutine.ts`.
  */
 
 const bookingRequestDraft = {
@@ -92,104 +94,3 @@ export const mockAppointmentRecords: AppointmentRecord[] = [
     note: 'Waiting for the doctor’s office to suggest dates. Nudge the caregiver if there is no reply.',
   },
 ]
-
-export const mockTasks: DailyTask[] = [
-  {
-    id: 'task-1',
-    title: 'Take blood-pressure medicine',
-    titleByLang: {
-      en: 'Take blood-pressure medicine',
-      hi: 'रक्तचाप की दवा लें',
-      bn: 'রক্তচাপের ওষুধ খান',
-    },
-    minutes: 8 * 60,
-    timeLabel: '8:00 AM',
-    notes: 'One tablet, after breakfast.',
-    active: true,
-  },
-  {
-    id: 'task-2',
-    title: 'Eat breakfast',
-    titleByLang: {
-      en: 'Eat breakfast',
-      hi: 'नाश्ता करें',
-      bn: 'নাশতা করুন',
-    },
-    minutes: 8 * 60 + 30,
-    timeLabel: '8:30 AM',
-    notes: 'Low-salt meal prepared by the helper.',
-    active: true,
-  },
-  {
-    id: 'task-3',
-    title: 'Morning walk (10 minutes)',
-    titleByLang: {
-      en: 'Morning walk (10 minutes)',
-      hi: 'सुबह की सैर (10 मिनट)',
-      bn: 'সকালের হাঁটা (১০ মিনিট)',
-    },
-    minutes: 9 * 60 + 30,
-    timeLabel: '9:30 AM',
-    notes: 'Walk with the stick, inside the compound.',
-    active: true,
-  },
-  {
-    id: 'task-4',
-    title: 'Drink water (8 glasses today)',
-    titleByLang: {
-      en: 'Drink water (8 glasses today)',
-      hi: 'पानी पिएं (आज 8 गिलास)',
-      bn: 'পানি খান (আজ ৮ গ্লাস)',
-    },
-    minutes: 12 * 60,
-    timeLabel: 'Through the day',
-    notes: 'Keep a jug on the table.',
-    active: true,
-  },
-  {
-    id: 'task-5',
-    title: 'Eat lunch',
-    titleByLang: {
-      en: 'Eat lunch',
-      hi: 'दोपहर का खाना खाएं',
-      bn: 'দুপুরের খাবার খান',
-    },
-    minutes: 13 * 60,
-    timeLabel: '1:00 PM',
-    notes: '',
-    active: true,
-  },
-  {
-    id: 'task-6',
-    title: 'Evening call with family',
-    titleByLang: {
-      en: 'Evening call with family',
-      hi: 'शाम को परिवार से बात करें',
-      bn: 'সন্ধ্যায় পরিবারের সাথে কথা বলুন',
-    },
-    minutes: 18 * 60,
-    timeLabel: '6:00 PM',
-    notes: 'Anita usually calls at 6 pm.',
-    active: true,
-  },
-  {
-    id: 'task-7',
-    title: 'Take diabetes medicine',
-    titleByLang: {
-      en: 'Take diabetes medicine',
-      hi: 'शुगर की दवा लें',
-      bn: 'ডায়াবেটিসের ওষুধ খান',
-    },
-    minutes: 20 * 60,
-    timeLabel: '8:00 PM',
-    notes: 'After dinner.',
-    active: true,
-  },
-]
-
-/** task id -> ISO timestamp when the elderly person tapped "done" (self-reported). */
-export const mockCompletions: Record<string, string> = {
-  'task-1': `${DEMO_TODAY_ISO}T08:05:00`,
-  'task-2': `${DEMO_TODAY_ISO}T08:40:00`,
-  'task-3': `${DEMO_TODAY_ISO}T09:35:00`,
-}

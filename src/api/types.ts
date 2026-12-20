@@ -149,6 +149,68 @@ export interface WireAddCaregiverRequest {
   relationship?: string
 }
 
+/** `CompletionOut` (backend/app/schemas/routines.py). */
+export interface WireCompletion {
+  id: number
+  task_id: number
+  /** Local-date label (YYYY-MM-DD) — never converted. */
+  completed_date: string
+  /** Naive UTC instant (no offset) — must be normalized as UTC by mappers. */
+  reported_at: string
+  /** `self_reported` | `verified` — this stage only ever produces `self_reported`. */
+  verification_status: string
+}
+
+/** `TaskOut` (backend/app/schemas/routines.py). */
+export interface WireTask {
+  id: number
+  elderly_profile_id: number
+  title: string
+  time_label: string
+  notes: string
+  minutes: number
+  active: boolean
+  completed: boolean
+  completion: WireCompletion | null
+}
+
+/** `ChecklistOut` (GET /api/v1/routines/tasks). */
+export interface WireChecklist {
+  /** The elderly person's local date resolved by the backend (YYYY-MM-DD). */
+  date: string
+  tasks: WireTask[]
+  completed_count: number
+  active_count: number
+}
+
+/** `TaskIn` (POST /api/v1/routines/tasks) — `elderly_profile_id` is a query param. */
+export interface WireTaskCreateRequest {
+  title: string
+  time_label: string
+  notes: string
+  minutes: number
+  active: boolean
+}
+
+/** `TaskUpdate` (PATCH /api/v1/routines/tasks/{id}) — all fields optional. */
+export interface WireTaskUpdateRequest {
+  title?: string
+  time_label?: string
+  notes?: string
+  minutes?: number
+}
+
+/** `CompletionActionOut` (POST/DELETE …/completions). */
+export interface WireCompletionAction {
+  task_id: number
+  /** The date the action applied to (elder's local day unless `day` was given). */
+  date: string
+  completed: boolean
+  completion: WireCompletion | null
+  created: boolean
+  undone: boolean
+}
+
 // ---------------------------------------------------------------------------
 // Domain types — camelCase, what the UI consumes
 // ---------------------------------------------------------------------------
@@ -269,4 +331,70 @@ export interface DoctorCreateInput {
 export interface CaregiverLinkInput {
   caregiverEmail: string
   relationship: string
+}
+
+/** Completion of one task on one date (domain view of CompletionOut). */
+export interface TaskCompletionDetail {
+  id: number
+  taskId: number
+  /** Local-date label (YYYY-MM-DD) the completion belongs to. */
+  completedDate: string
+  /** UTC instant (the naive-UTC backend value normalized with `Z`). */
+  reportedAt: string
+  /**
+   * `self_reported` | `verified`. This stage only ever renders
+   * `self_reported` — nothing may claim independent verification.
+   */
+  verificationStatus: 'self_reported' | 'verified'
+}
+
+/** One task of a day's checklist (domain view of TaskOut). */
+export interface ChecklistTask {
+  id: number
+  elderlyProfileId: number
+  title: string
+  timeLabel: string
+  notes: string
+  minutes: number
+  active: boolean
+  completed: boolean
+  completion: TaskCompletionDetail | null
+}
+
+/** One day's checklist (domain view of ChecklistOut). */
+export interface Checklist {
+  /** Elderly person's local date (YYYY-MM-DD) — trust this, never the browser clock. */
+  date: string
+  tasks: ChecklistTask[]
+  completedCount: number
+  activeCount: number
+}
+
+/** Input for creating a task. `minutes` is always sent explicitly (M6). */
+export interface TaskCreateInput {
+  title: string
+  timeLabel: string
+  notes: string
+  /** Minutes from midnight — sent alongside `time_label` so the server never recomputes. */
+  minutes: number
+}
+
+/** Input for updating a task. `minutes` is always sent alongside `time_label`. */
+export interface TaskUpdateInput {
+  title: string
+  timeLabel: string
+  notes: string
+  /** Minutes from midnight — sent alongside `time_label` so the server never recomputes. */
+  minutes: number
+}
+
+/** Result of a complete/undo action (domain view of CompletionActionOut). */
+export interface CompletionActionResult {
+  taskId: number
+  /** Elder's local date the action applied to (YYYY-MM-DD). */
+  date: string
+  completed: boolean
+  completion: TaskCompletionDetail | null
+  created: boolean
+  undone: boolean
 }

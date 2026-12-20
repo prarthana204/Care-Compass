@@ -10,6 +10,9 @@ import type {
   AuthUser,
   CaregiverContact,
   CaregiverLinkInput,
+  Checklist,
+  ChecklistTask,
+  CompletionActionResult,
   DoctorContact,
   DoctorCreateInput,
   ElderlyProfileDetail,
@@ -18,8 +21,14 @@ import type {
   ScheduleDetail,
   ScheduleFrequency,
   ScheduleInput,
+  TaskCompletionDetail,
+  TaskCreateInput,
+  TaskUpdateInput,
   WireAddCaregiverRequest,
   WireCaregiverSummary,
+  WireChecklist,
+  WireCompletion,
+  WireCompletionAction,
   WireDoctorContact,
   WireDoctorCreateRequest,
   WireElderlyProfile,
@@ -31,6 +40,9 @@ import type {
   WireSchedule,
   WireScheduleCreateRequest,
   WireScheduleUpdateRequest,
+  WireTask,
+  WireTaskCreateRequest,
+  WireTaskUpdateRequest,
   WireUser,
 } from './types'
 
@@ -192,4 +204,103 @@ export function toCaregiverLinkBody(input: CaregiverLinkInput): WireAddCaregiver
     caregiver_email: input.caregiverEmail,
     relationship: input.relationship,
   }
+}
+
+// ---------------------------------------------------------------------------
+// Daily-routine tasks (Phase 3 Stage 2)
+// ---------------------------------------------------------------------------
+
+/**
+ * Normalize a backend naive-UTC instant (`2026-12-20T10:30:00`) to a real
+ * UTC instant (`…Z`) so browsers outside UTC display the correct time (M5).
+ * Values that already carry an offset are left untouched.
+ */
+export function toUtcInstant(iso: string): string {
+  if (iso === '') return iso
+  if (iso.endsWith('Z') || iso.endsWith('z')) return iso
+  // Offset forms: +05:30 / -0800 at the end of the string.
+  if (/[+-]\d{2}:?\d{2}$/.test(iso)) return iso
+  return `${iso}Z`
+}
+
+export function toCompletion(wire: WireCompletion): TaskCompletionDetail {
+  return {
+    id: wire.id,
+    taskId: wire.task_id,
+    completedDate: wire.completed_date,
+    reportedAt: toUtcInstant(wire.reported_at),
+    verificationStatus: wire.verification_status === 'verified' ? 'verified' : 'self_reported',
+  }
+}
+
+export function toTask(wire: WireTask): ChecklistTask {
+  return {
+    id: wire.id,
+    elderlyProfileId: wire.elderly_profile_id,
+    title: wire.title,
+    timeLabel: wire.time_label,
+    notes: wire.notes,
+    minutes: wire.minutes,
+    active: wire.active,
+    completed: wire.completed,
+    completion: wire.completion !== null ? toCompletion(wire.completion) : null,
+  }
+}
+
+export function toChecklist(wire: WireChecklist): Checklist {
+  return {
+    date: wire.date,
+    tasks: wire.tasks.map(toTask),
+    completedCount: wire.completed_count,
+    activeCount: wire.active_count,
+  }
+}
+
+export function toCompletionAction(wire: WireCompletionAction): CompletionActionResult {
+  return {
+    taskId: wire.task_id,
+    date: wire.date,
+    completed: wire.completed,
+    completion: wire.completion !== null ? toCompletion(wire.completion) : null,
+    created: wire.created,
+    undone: wire.undone,
+  }
+}
+
+/**
+ * Domain task-create input → wire body. `active` is always `true`: tasks are
+ * removed with DELETE (never deactivated — an inactive task is invisible to
+ * every endpoint, M8).
+ */
+export function toTaskCreateBody(input: TaskCreateInput): WireTaskCreateRequest {
+  return {
+    title: input.title,
+    time_label: input.timeLabel,
+    notes: input.notes,
+    minutes: input.minutes,
+    active: true,
+  }
+}
+
+/**
+ * Domain task-update input → wire body. `minutes` is always sent alongside
+ * `time_label` so the server never recomputes it with its own (different)
+ * parsing rules (M6). `active` is never sent (M8).
+ */
+export function toTaskUpdateBody(input: TaskUpdateInput): WireTaskUpdateRequest {
+  return {
+    title: input.title,
+    time_label: input.timeLabel,
+    notes: input.notes,
+    minutes: input.minutes,
+  }
+}
+
+/**
+ * Stable client-side ordering mirroring the backend's
+ * `ORDER BY minutes, id` — used after local list patches so a freshly
+ * created task lands exactly where a refetch would put it.
+ */
+export function sortChecklistTasks(tasks: ChecklistTask[]): ChecklistTask[] {
+  return [...tasks].sort((a, b) => a.minutes - b.minutes || a.id - b.id)
 }

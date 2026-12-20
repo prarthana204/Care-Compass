@@ -5,6 +5,7 @@ import { AuthProvider } from './auth/AuthContext'
 import { RedirectIfAuthenticated, RequireAuth } from './auth/RouteGuard'
 import { AppStateProvider } from './state/AppState'
 import { SetupDataProvider } from './state/SetupDataContext'
+import { RoutineDataProvider } from './state/RoutineDataContext'
 import { AppShell } from './components/layout/AppShell'
 import { buttonStyles } from './components/ui/buttonStyles'
 import { Card } from './components/ui/Card'
@@ -40,33 +41,36 @@ export default function App() {
       <ToastProvider>
         <AuthProvider>
           <SetupDataProvider>
-            <AppStateProvider>
-              <BrowserRouter>
-                <Routes>
-                  {/* Public: sign in / create account (redirect away when signed in). */}
-                  <Route element={<RedirectIfAuthenticated />}>
-                    <Route path="/login" element={<LoginPage />} />
-                    <Route path="/register" element={<RegisterPage />} />
-                  </Route>
-                  {/* Protected: everything else requires a valid session. */}
-                  <Route element={<RequireAuth />}>
-                    <Route element={<AppShell />}>
-                      <Route index element={<DashboardPage />} />
-                      <Route path="profiles" element={<ProfilesPage />} />
-                      <Route path="appointments" element={<AppointmentsPage />} />
-                      <Route path="appointments/setup" element={<AppointmentSetupPage />} />
-                      <Route path="routine" element={<RoutinePage />} />
-                      <Route path="routine/tasks" element={<TaskManagerPage />} />
-                      <Route path="routine/report" element={<RoutineReportPage />} />
-                      <Route path="companion" element={<Navigate to="/companion/talk" replace />} />
-                      <Route path="companion/talk" element={<CompanionPage />} />
-                      <Route path="companion/help" element={<HelpModePage />} />
-                      <Route path="*" element={<NotFoundPage />} />
+            {/* Routine data follows the selected profile (Stage 2, Q7). */}
+            <RoutineDataProvider>
+              <AppStateProvider>
+                <BrowserRouter>
+                  <Routes>
+                    {/* Public: sign in / create account (redirect away when signed in). */}
+                    <Route element={<RedirectIfAuthenticated />}>
+                      <Route path="/login" element={<LoginPage />} />
+                      <Route path="/register" element={<RegisterPage />} />
                     </Route>
-                  </Route>
-                </Routes>
-              </BrowserRouter>
-            </AppStateProvider>
+                    {/* Protected: everything else requires a valid session. */}
+                    <Route element={<RequireAuth />}>
+                      <Route element={<AppShell />}>
+                        <Route index element={<DashboardPage />} />
+                        <Route path="profiles" element={<ProfilesPage />} />
+                        <Route path="appointments" element={<AppointmentsPage />} />
+                        <Route path="appointments/setup" element={<AppointmentSetupPage />} />
+                        <Route path="routine" element={<RoutinePage />} />
+                        <Route path="routine/tasks" element={<TaskManagerPage />} />
+                        <Route path="routine/report" element={<RoutineReportPage />} />
+                        <Route path="companion" element={<Navigate to="/companion/talk" replace />} />
+                        <Route path="companion/talk" element={<CompanionPage />} />
+                        <Route path="companion/help" element={<HelpModePage />} />
+                        <Route path="*" element={<NotFoundPage />} />
+                      </Route>
+                    </Route>
+                  </Routes>
+                </BrowserRouter>
+              </AppStateProvider>
+            </RoutineDataProvider>
           </SetupDataProvider>
         </AuthProvider>
       </ToastProvider>
