@@ -282,6 +282,7 @@ const en = {
   'rt.reportStatus.verified': 'Independently verified at {time} by {name}',
   'rt.reportStatus.missing': 'Not reported — a gentle reminder may help',
   'rt.sampleLabel': 'Sample report',
+  'rt.sampleSectionTitle': 'Sample Report — Example Only',
   'rt.sampleTitle': 'Sample report — fictional example',
   'rt.sampleDesc':
     'Illustrative data for a fictional person (age 78). It is not a real report and cannot be finalized.',
@@ -735,6 +736,7 @@ const hi: Record<TranslationKey, string> = {
   'rt.reportStatus.verified': '{name} द्वारा {time} को स्वतंत्र रूप से सत्यापित',
   'rt.reportStatus.missing': 'नहीं बताया गया — हल्की याद दिलाना मदद कर सकता है',
   'rt.sampleLabel': 'नमूना रिपोर्ट',
+  'rt.sampleSectionTitle': 'नमूना रिपोर्ट — केवल उदाहरण',
   'rt.sampleTitle': 'नमूना रिपोर्ट — काल्पनिक उदाहरण',
   'rt.sampleDesc':
     'एक काल्पनिक व्यक्ति (आयु 78) का उदाहरण डेटा। यह वास्तविक रिपोर्ट नहीं है और इसे फ़ाइनलाइज़ नहीं किया जा सकता।',
@@ -1183,6 +1185,7 @@ const bn: Record<TranslationKey, string> = {
   'rt.reportStatus.verified': '{name} কর্তৃক {time}-এ স্বাধীনভাবে যাচাই করা হয়েছে',
   'rt.reportStatus.missing': 'দেখানো হয়নি — হালকা মনে করিয়ে দিলে সাহায্য হতে পারে',
   'rt.sampleLabel': 'নমুনা রিপোর্ট',
+  'rt.sampleSectionTitle': 'নমুনা রিপোর্ট — কেবল উদাহরণ',
   'rt.sampleTitle': 'নমুনা রিপোর্ট — কাল্পনিক উদাহরণ',
   'rt.sampleDesc':
     'একটি কাল্পনিক ব্যক্তির (বয়স ৭৮) উদাহরণ ডেটা। এটি বাস্তব রিপোর্ট নয় এবং এটি চূড়ান্ত করা যায় না।',

@@ -541,16 +541,24 @@ export function RoutineReportPage() {
         </section>
 
         {/* ---- SAMPLE report (decision 1): fictional, labelled, never
-            finalized, never mixed with backend report data ---- */}
+            finalized, never mixed with backend report data. The section
+            heading mirrors the real report's heading so the sample stays
+            easy to find below it (post-Stage-3 bug fix). ---- */}
         <section aria-labelledby="sample-report-heading">
+          <h2
+            id="sample-report-heading"
+            className="mb-3 text-[1.5rem] leading-tight font-extrabold text-ink sm:text-[1.7rem]"
+          >
+            {t('rt.sampleSectionTitle')}
+          </h2>
           <Card>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <div className="flex flex-wrap items-center gap-3">
                   <SimulatedPill label={t('rt.sampleLabel')} />
-                  <h2 id="sample-report-heading" className="text-[1.35rem] font-extrabold text-ink">
+                  <h3 className="text-[1.35rem] font-extrabold text-ink">
                     {t('rt.sampleTitle')}
-                  </h2>
+                  </h3>
                 </div>
                 <p className="mt-2 text-[1.05rem] text-muted">{t('rt.sampleDesc')}</p>
               </div>

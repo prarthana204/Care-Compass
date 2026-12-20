@@ -15,23 +15,39 @@ export function Modal({ open, title, onClose, children, footer }: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null)
   const titleId = 'modal-title'
 
+  // The dialog must run its focus effect exactly once per open/close cycle.
+  // Callers pass inline `onClose` arrows (a new identity on every render),
+  // so the effect reads the latest callback through a ref instead of listing
+  // it as a dependency — otherwise every parent re-render (e.g. one keystroke
+  // in a form inside the dialog) re-runs the effect and yanks focus out of
+  // the input the user is typing in.
+  const onCloseRef = useRef(onClose)
+  useEffect(() => {
+    onCloseRef.current = onClose
+  }, [onClose])
+
   useEffect(() => {
     if (!open) return
     const previous = document.activeElement as HTMLElement | null
-    const focusable = panelRef.current?.querySelector<HTMLElement>(
-      'input, select, textarea, button, [href]',
-    )
-    focusable?.focus()
+    // Prefer the first form control so typing can start immediately; fall
+    // back to the first focusable element for confirm-only dialogs.
+    const focusTarget =
+      panelRef.current?.querySelector<HTMLElement>('input, select, textarea') ??
+      panelRef.current?.querySelector<HTMLElement>('button, [href]')
+    focusTarget?.focus()
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
+      if (event.key === 'Escape') onCloseRef.current()
     }
     document.addEventListener('keydown', onKeyDown)
     return () => {
       document.removeEventListener('keydown', onKeyDown)
+      // With `[open]` as the only dependency this cleanup runs only when the
+      // dialog actually closes (or unmounts), restoring focus to whatever
+      // opened it — never mid-typing.
       previous?.focus()
     }
-  }, [open, onClose])
+  }, [open])
 
   if (!open) return null
 

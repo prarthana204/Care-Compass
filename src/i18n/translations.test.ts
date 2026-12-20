@@ -33,6 +33,7 @@ const stage3ReportKeys: TranslationKey[] = [
   'rt.reportStatus.verified',
   'rt.reportStatus.missing',
   'rt.sampleLabel',
+  'rt.sampleSectionTitle',
   'rt.sampleTitle',
   'rt.sampleDesc',
   'rt.sampleAge',
