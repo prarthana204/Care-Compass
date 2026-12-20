@@ -3,13 +3,17 @@ import { Link } from 'react-router-dom'
 import { CalendarDays, Mail, ShieldCheck, TriangleAlert } from 'lucide-react'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { useAppState } from '../../state/AppState'
+import { useSetupData } from '../../state/SetupDataContext'
+import { useAuth } from '../../auth/AuthContext'
 import { useToast } from '../../state/ToastProvider'
+import { describeApiError } from '../../api/errors'
 import { Badge, SimulatedPill, type Tone } from '../../components/ui/Badge'
 import { Banner } from '../../components/ui/Banner'
 import { Button } from '../../components/ui/Button'
 import { buttonStyles } from '../../components/ui/buttonStyles'
 import { Card, CardText, CardTitle, PageHeader } from '../../components/ui/Card'
 import { DetailRow } from '../../components/ui/Field'
+import { LoadingRow } from '../../components/ui/LoadingRow'
 import { Modal } from '../../components/ui/Modal'
 import type { AppointmentRecordStatus, CycleStage, CycleLogEntry } from '../../data/types'
 import { mockAppointmentRecords } from '../../data/mockData'
@@ -71,17 +75,27 @@ const LOG_TONE: Record<CycleLogEntry['tone'], Tone> = {
 export function AppointmentsPage() {
   const { t, lang } = useLanguage()
   const { notify } = useToast()
+  const { user } = useAuth()
+  const { cycle, setCycleStage, nudgeCaregiver, restartCycle } = useAppState()
+  // Setup summary comes from the API-backed context (Stage 1); the cycle
+  // itself stays demo state.
   const {
+    status: setupStatus,
+    loadError: setupLoadError,
+    profiles,
     profile,
-    caregiver,
-    doctor,
-    schedule,
-    cycle,
-    setCycleStage,
-    nudgeCaregiver,
-    restartCycle,
-  } = useAppState()
+    schedules,
+    reload: reloadSetup,
+  } = useSetupData()
   const [draftOpen, setDraftOpen] = useState(false)
+
+  const caregiver = profile?.caregivers[0] ?? null
+  const doctor = profile?.doctors[0] ?? null
+  const schedule = schedules[0] ?? null
+  // The mock Yes/No question still needs names; fall back honestly when
+  // no profile/doctor is available yet.
+  const questionName = profile?.name ?? user?.name ?? ''
+  const questionDoctor = doctor?.name ?? t('ap.doctorFallbackName')
 
   const stepStates = STEP_STATES[cycle.stage]
 
@@ -130,50 +144,113 @@ export function AppointmentsPage() {
             </Link>
           </div>
           <CardText className="mb-4">{t('ap.setupDesc')}</CardText>
-          <div className="grid gap-x-10 md:grid-cols-2">
-            <div>
-              <h3 className="mb-2 text-[1.15rem] font-extrabold text-ink">
-                {t('ap.sectionElderly')}
-              </h3>
-              <dl>
-                <DetailRow label={t('ap.fld.name')} value={profile.name} />
-                <DetailRow label={t('ap.fld.age')} value={profile.age} />
-                <DetailRow label={t('ap.fld.phone')} value={profile.phone} />
-                <DetailRow label={t('ap.fld.notes')} value={profile.notes} />
-              </dl>
-            </div>
-            <div>
-              <h3 className="mb-2 mt-6 text-[1.15rem] font-extrabold text-ink md:mt-0">
-                {t('ap.sectionCaregiver')}
-              </h3>
-              <dl>
-                <DetailRow label={t('ap.fld.name')} value={caregiver.name} />
-                <DetailRow label={t('ap.fld.relationship')} value={caregiver.relationship} />
-                <DetailRow label={t('ap.fld.phone')} value={caregiver.phone} />
-                <DetailRow label={t('ap.fld.email')} value={caregiver.email} />
-              </dl>
-              <h3 className="mb-2 mt-6 text-[1.15rem] font-extrabold text-ink">
-                {t('ap.sectionDoctor')}
-              </h3>
-              <dl>
-                <DetailRow
-                  label={t('ap.fld.name')}
-                  value={`${doctor.name} — ${doctor.specialty}`}
-                />
-                <DetailRow label={t('ap.fld.clinic')} value={doctor.clinic} />
-                <DetailRow label={t('ap.fld.email')} value={doctor.email} />
-              </dl>
-            </div>
-          </div>
-          <div className="mt-6 rounded-2xl border-2 border-line bg-canvas p-4">
-            <p className="text-[1rem] font-bold text-muted">{t('ap.sectionSchedule')}</p>
-            <p className="mt-1 text-[1.15rem] font-bold text-ink">
-              {schedule.frequency === 'monthly'
-                ? `${t('ap.freq.monthly')} — ${t('ap.fld.dayOfMonth')} ${schedule.dayOfMonth}, ${schedule.time}`
-                : `${t('ap.freq.weekly')} — ${schedule.time}`}
-            </p>
-            <p className="text-[1.05rem] text-muted">{schedule.reason}</p>
-          </div>
+          {profile === null ? (
+            setupStatus === 'idle' || setupStatus === 'loading' ? (
+              <LoadingRow />
+            ) : setupStatus === 'error' ? (
+              <Banner tone="danger" title={t('profiles.loadErrorTitle')}>
+                <p>{describeApiError(setupLoadError, t)}</p>
+                <Button variant="secondary" className="mt-3" onClick={reloadSetup}>
+                  {t('common.retry')}
+                </Button>
+              </Banner>
+            ) : profiles.length === 0 ? (
+              <Banner tone="info" title={t('ap.noProfileTitle')}>
+                <p>{t('ap.noProfileBody')}</p>
+                <Link
+                  to="/profiles"
+                  className={`${buttonStyles('primary', 'lg')} mt-3 inline-flex`}
+                >
+                  {t('ap.noProfileAction')}
+                </Link>
+              </Banner>
+            ) : (
+              <Banner tone="info" title={t('ap.selectProfileTitle')}>
+                <p>{t('ap.selectProfileBody')}</p>
+                <Link
+                  to="/profiles"
+                  className={`${buttonStyles('primary', 'lg')} mt-3 inline-flex`}
+                >
+                  {t('nav.profiles')}
+                </Link>
+              </Banner>
+            )
+          ) : (
+            <>
+              <div className="grid gap-x-10 md:grid-cols-2">
+                <div>
+                  <h3 className="mb-2 text-[1.15rem] font-extrabold text-ink">
+                    {t('ap.sectionElderly')}
+                  </h3>
+                  <dl>
+                    <DetailRow label={t('ap.fld.name')} value={profile.name} />
+                    <DetailRow
+                      label={t('ap.fld.age')}
+                      value={profile.age ?? '—'}
+                    />
+                    <DetailRow label={t('ap.fld.phone')} value={profile.phone || '—'} />
+                    <DetailRow label={t('ap.fld.notes')} value={profile.notes || '—'} />
+                  </dl>
+                </div>
+                <div>
+                  <h3 className="mb-2 mt-6 text-[1.15rem] font-extrabold text-ink md:mt-0">
+                    {t('ap.sectionCaregiver')}
+                  </h3>
+                  <dl>
+                    {caregiver !== null ? (
+                      <>
+                        <DetailRow label={t('ap.fld.name')} value={caregiver.name} />
+                        <DetailRow
+                          label={t('ap.fld.relationship')}
+                          value={caregiver.relationship || '—'}
+                        />
+                        <DetailRow label={t('ap.fld.phone')} value={caregiver.phone || '—'} />
+                        <DetailRow label={t('ap.fld.email')} value={caregiver.email || '—'} />
+                      </>
+                    ) : (
+                      <DetailRow label={t('ap.fld.name')} value={t('profiles.none')} />
+                    )}
+                  </dl>
+                  <h3 className="mb-2 mt-6 text-[1.15rem] font-extrabold text-ink">
+                    {t('ap.sectionDoctor')}
+                  </h3>
+                  <dl>
+                    {doctor !== null ? (
+                      <>
+                        <DetailRow
+                          label={t('ap.fld.name')}
+                          value={
+                            doctor.specialty !== ''
+                              ? `${doctor.name} — ${doctor.specialty}`
+                              : doctor.name
+                          }
+                        />
+                        <DetailRow label={t('ap.fld.clinic')} value={doctor.clinic || '—'} />
+                        <DetailRow label={t('ap.fld.email')} value={doctor.email || '—'} />
+                      </>
+                    ) : (
+                      <DetailRow label={t('ap.fld.name')} value={t('profiles.none')} />
+                    )}
+                  </dl>
+                </div>
+              </div>
+              <div className="mt-6 rounded-2xl border-2 border-line bg-canvas p-4">
+                <p className="text-[1rem] font-bold text-muted">{t('ap.sectionSchedule')}</p>
+                {schedule !== null ? (
+                  <>
+                    <p className="mt-1 text-[1.15rem] font-bold text-ink">
+                      {schedule.frequency === 'monthly'
+                        ? `${t('ap.freq.monthly')} — ${t('ap.fld.dayOfMonth')} ${schedule.dayOfMonth}, ${schedule.time}`
+                        : `${t('ap.freq.weekly')} — ${schedule.time}`}
+                    </p>
+                    <p className="text-[1.05rem] text-muted">{schedule.reason || '—'}</p>
+                  </>
+                ) : (
+                  <p className="mt-1 text-[1.05rem] text-muted">{t('ap.noScheduleYet')}</p>
+                )}
+              </div>
+            </>
+          )}
         </Card>
 
         <Card>
@@ -223,10 +300,10 @@ export function AppointmentsPage() {
             {cycle.stage === 'day3Question' && (
               <div className="rounded-2xl border-2 border-line bg-canvas p-4 sm:p-5">
                 <p className="text-[1.02rem] font-bold text-muted">
-                  {t('ap.questionLabel', { name: profile.name })}
+                  {t('ap.questionLabel', { name: questionName })}
                 </p>
                 <p className="mt-2 text-[1.25rem] leading-snug font-bold text-ink">
-                  “{t('ap.questionText', { doctor: doctor.name })}”
+                  “{t('ap.questionText', { doctor: questionDoctor })}”
                 </p>
                 <div className="mt-4 flex flex-wrap gap-3">
                   <Button

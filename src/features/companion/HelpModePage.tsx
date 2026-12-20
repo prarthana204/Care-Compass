@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { PhoneCall, ShieldAlert } from 'lucide-react'
 import { useLanguage } from '../../i18n/LanguageContext'
-import { useAppState } from '../../state/AppState'
+import { useSetupData } from '../../state/SetupDataContext'
 import { useToast } from '../../state/ToastProvider'
 import { Badge } from '../../components/ui/Badge'
 import { Banner } from '../../components/ui/Banner'
@@ -55,7 +55,8 @@ function helpId(prefix: string): string {
 export function HelpModePage() {
   const { t, lang } = useLanguage()
   const { notify } = useToast()
-  const { caregiver } = useAppState()
+  const { profile } = useSetupData()
+  const caregiver = profile?.caregivers[0] ?? null
 
   const welcomeText = t('hp.notice')
   const [messages, setMessages] = useState<ChatMessage[]>(() => [
@@ -157,7 +158,9 @@ export function HelpModePage() {
             <div className="flex flex-col gap-3">
               <p className="text-[1.15rem] font-extrabold text-ink">{t('dash.caregiverLabel')}</p>
               <p className="text-[1.1rem] text-ink">
-                {caregiver.name} — {caregiver.phone}
+                {caregiver !== null
+                  ? `${caregiver.name} — ${caregiver.phone}`
+                  : t('dash.emptyCaregiver')}
               </p>
               <Button
                 variant="primary"

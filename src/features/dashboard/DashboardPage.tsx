@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import type { ReactNode } from 'react'
 import {
   CalendarDays,
   ChevronRight,
@@ -12,21 +13,49 @@ import {
 } from 'lucide-react'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { useAppState } from '../../state/AppState'
+import { useSetupData } from '../../state/SetupDataContext'
+import { useAuth } from '../../auth/AuthContext'
+import { describeApiError } from '../../api/errors'
 import { Banner } from '../../components/ui/Banner'
 import { Badge, SimulatedPill } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
 import { buttonStyles } from '../../components/ui/buttonStyles'
 import { Card, CardText, CardTitle, PageHeader } from '../../components/ui/Card'
+import { LoadingRow } from '../../components/ui/LoadingRow'
 import { DEMO_DENTAL_DATE, DEMO_TODAY } from '../../config/app'
 import { localized } from '../../i18n/translations'
 
+/**
+ * Dashboard (Phase 3 Stage 1): the greeting comes from the signed-in
+ * account and the contact cards come from the selected elderly profile
+ * via `SetupDataContext` — loading, error, no-profile and
+ * no-selection states are all shown explicitly. Routine progress and the
+ * attention list remain demo data (Stage 1 scope, D8).
+ */
+
 export function DashboardPage() {
   const { t, lang } = useLanguage()
-  const { profile, caregiver, doctor, tasks, completions } = useAppState()
+  const { user } = useAuth()
+  const {
+    status,
+    loadError,
+    profiles,
+    profile,
+    reload,
+  } = useSetupData()
+  const { tasks, completions } = useAppState()
 
   const totalTasks = tasks.filter((task) => task.active).length
   const doneTasks = tasks.filter((task) => completions[task.id]).length
   const missing = totalTasks - doneTasks
+
+  // Greet the signed-in account (API-backed); elderly accounts and their
+  // profile share the same name, so the historic greeting is unchanged.
+  const displayName = user?.name ?? profile?.name ?? ''
+  const greetingName = displayName.split(' ')[0] || displayName
+
+  const caregiver = profile?.caregivers[0] ?? null
+  const doctor = profile?.doctors[0] ?? null
 
   const features = [
     {
@@ -66,10 +95,116 @@ export function DashboardPage() {
     { text: t('dash.attention.dental', { date: localized(DEMO_DENTAL_DATE, lang) }), tone: 'success' },
   ]
 
+  let contactsContent: ReactNode
+  if (status === 'idle' || status === 'loading') {
+    contactsContent = <LoadingRow />
+  } else if (status === 'error') {
+    contactsContent = (
+      <Banner tone="danger" title={t('profiles.loadErrorTitle')}>
+        <p>{describeApiError(loadError, t)}</p>
+        <Button variant="secondary" className="mt-3" onClick={reload}>
+          {t('common.retry')}
+        </Button>
+      </Banner>
+    )
+  } else if (profile === null && profiles.length === 0) {
+    contactsContent = (
+      <Banner tone="info" title={t('ap.noProfileTitle')}>
+        <p>{t('ap.noProfileBody')}</p>
+        <Link to="/profiles" className={`${buttonStyles('primary', 'lg')} mt-3 inline-flex`}>
+          {t('ap.noProfileAction')}
+        </Link>
+      </Banner>
+    )
+  } else if (profile === null) {
+    contactsContent = (
+      <Banner tone="info" title={t('ap.selectProfileTitle')}>
+        <p>{t('ap.selectProfileBody')}</p>
+        <Link to="/profiles" className={`${buttonStyles('primary', 'lg')} mt-3 inline-flex`}>
+          {t('nav.profiles')}
+        </Link>
+      </Banner>
+    )
+  } else {
+    contactsContent = (
+      <div className="grid gap-5 md:grid-cols-2">
+        <Card className="flex flex-col gap-3">
+          <div className="flex items-center gap-3">
+            <Users className="size-7 text-primary" aria-hidden="true" />
+            <div>
+              <p className="text-[1.02rem] font-bold text-muted">{t('dash.caregiverLabel')}</p>
+              {caregiver !== null && (
+                <>
+                  <p className="text-[1.2rem] font-extrabold text-ink">{caregiver.name}</p>
+                  {caregiver.relationship !== '' && (
+                    <p className="text-[1rem] text-muted">{caregiver.relationship}</p>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
+          {caregiver !== null ? (
+            <dl className="flex flex-col gap-2 text-[1.08rem]">
+              <div className="flex items-center gap-2.5 text-ink">
+                <Phone className="size-5 shrink-0 text-muted" aria-hidden="true" />
+                <dd>{caregiver.phone}</dd>
+              </div>
+              <div className="flex items-center gap-2.5 text-ink">
+                <Mail className="size-5 shrink-0 text-muted" aria-hidden="true" />
+                <dd className="break-all">{caregiver.email}</dd>
+              </div>
+            </dl>
+          ) : (
+            <p className="text-[1.05rem] text-muted">{t('dash.emptyCaregiver')}</p>
+          )}
+          <Link to="/appointments/setup" className={buttonStyles('secondary', 'md', 'self-start')}>
+            {t('ap.editSetup')}
+          </Link>
+        </Card>
+
+        <Card className="flex flex-col gap-3">
+          <div className="flex items-center gap-3">
+            <Stethoscope className="size-7 text-primary" aria-hidden="true" />
+            <div>
+              <p className="text-[1.02rem] font-bold text-muted">{t('dash.doctorLabel')}</p>
+              {doctor !== null && (
+                <>
+                  <p className="text-[1.2rem] font-extrabold text-ink">{doctor.name}</p>
+                  {doctor.specialty !== '' && (
+                    <p className="text-[1rem] text-muted">{doctor.specialty}</p>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
+          {doctor !== null ? (
+            <>
+              <dl className="flex flex-col gap-2 text-[1.08rem]">
+                <div className="flex items-center gap-2.5 text-ink">
+                  <Phone className="size-5 shrink-0 text-muted" aria-hidden="true" />
+                  <dd>{doctor.phone}</dd>
+                </div>
+                <div className="flex items-center gap-2.5 text-ink">
+                  <Mail className="size-5 shrink-0 text-muted" aria-hidden="true" />
+                  <dd className="break-all">{doctor.email}</dd>
+                </div>
+              </dl>
+              {doctor.clinic !== '' && (
+                <p className="text-[1.02rem] text-muted">{doctor.clinic}</p>
+              )}
+            </>
+          ) : (
+            <p className="text-[1.05rem] text-muted">{t('dash.emptyDoctor')}</p>
+          )}
+        </Card>
+      </div>
+    )
+  }
+
   return (
     <div>
       <PageHeader
-        title={t('dash.greeting', { name: profile.name.split(' ')[0] })}
+        title={t('dash.greeting', { name: greetingName })}
         subtitle={localized(DEMO_TODAY, lang)}
       >
         <SimulatedPill label={t('common.mockOnly')} />
@@ -136,53 +271,7 @@ export function DashboardPage() {
           <h2 id="contacts-heading" className="mb-3 text-[1.35rem] font-extrabold text-ink">
             {t('dash.contactsTitle')}
           </h2>
-          <div className="grid gap-5 md:grid-cols-2">
-            <Card className="flex flex-col gap-3">
-              <div className="flex items-center gap-3">
-                <Users className="size-7 text-primary" aria-hidden="true" />
-                <div>
-                  <p className="text-[1.02rem] font-bold text-muted">{t('dash.caregiverLabel')}</p>
-                  <p className="text-[1.2rem] font-extrabold text-ink">{caregiver.name}</p>
-                  <p className="text-[1rem] text-muted">{caregiver.relationship}</p>
-                </div>
-              </div>
-              <dl className="flex flex-col gap-2 text-[1.08rem]">
-                <div className="flex items-center gap-2.5 text-ink">
-                  <Phone className="size-5 shrink-0 text-muted" aria-hidden="true" />
-                  <dd>{caregiver.phone}</dd>
-                </div>
-                <div className="flex items-center gap-2.5 text-ink">
-                  <Mail className="size-5 shrink-0 text-muted" aria-hidden="true" />
-                  <dd className="break-all">{caregiver.email}</dd>
-                </div>
-              </dl>
-              <Link to="/appointments/setup" className={buttonStyles('secondary', 'md', 'self-start')}>
-                {t('ap.editSetup')}
-              </Link>
-            </Card>
-
-            <Card className="flex flex-col gap-3">
-              <div className="flex items-center gap-3">
-                <Stethoscope className="size-7 text-primary" aria-hidden="true" />
-                <div>
-                  <p className="text-[1.02rem] font-bold text-muted">{t('dash.doctorLabel')}</p>
-                  <p className="text-[1.2rem] font-extrabold text-ink">{doctor.name}</p>
-                  <p className="text-[1rem] text-muted">{doctor.specialty}</p>
-                </div>
-              </div>
-              <dl className="flex flex-col gap-2 text-[1.08rem]">
-                <div className="flex items-center gap-2.5 text-ink">
-                  <Phone className="size-5 shrink-0 text-muted" aria-hidden="true" />
-                  <dd>{doctor.phone}</dd>
-                </div>
-                <div className="flex items-center gap-2.5 text-ink">
-                  <Mail className="size-5 shrink-0 text-muted" aria-hidden="true" />
-                  <dd className="break-all">{doctor.email}</dd>
-                </div>
-              </dl>
-              <p className="text-[1.02rem] text-muted">{doctor.clinic}</p>
-            </Card>
-          </div>
+          {contactsContent}
         </section>
 
         <Card className="flex flex-wrap items-center justify-between gap-4">

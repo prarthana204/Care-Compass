@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react'
 import { useLanguage } from '../../i18n/LanguageContext'
-import { useAppState } from '../../state/AppState'
+import { useSetupData } from '../../state/SetupDataContext'
+import { useAuth } from '../../auth/AuthContext'
 import { useToast } from '../../state/ToastProvider'
 import { Banner } from '../../components/ui/Banner'
 import { SimulatedPill } from '../../components/ui/Badge'
@@ -62,10 +63,18 @@ function nextId(prefix: string): string {
 export function CompanionPage() {
   const { t, lang } = useLanguage()
   const { notify } = useToast()
-  const { profile, caregiver, doctor } = useAppState()
+  const { user } = useAuth()
+  const { profile } = useSetupData()
+
+  // Real names when the setup data is loaded, honest fallbacks when not
+  // (the companion itself remains demo behaviour — Stage 1 scope).
+  const fullName = profile?.name ?? user?.name ?? ''
+  const firstName = fullName.split(' ')[0] || fullName
+  const caregiverName = profile?.caregivers[0]?.name ?? t('cp.fallbackCaregiver')
+  const doctorName = profile?.doctors[0]?.name ?? t('cp.fallbackDoctor')
 
   const initialGreeting = t('cp.reply.greeting', {
-    name: profile.name.split(' ')[0],
+    name: firstName,
   })
 
   const [messages, setMessages] = useState<ChatMessage[]>(() => [
@@ -86,12 +95,12 @@ export function CompanionPage() {
     (text: string) => {
       const intent = detectIntent(text)
       return t(INTENT_KEY[intent], {
-        name: profile.name.split(' ')[0],
-        caregiver: caregiver.name,
-        doctor: doctor.name,
+        name: firstName,
+        caregiver: caregiverName,
+        doctor: doctorName,
       })
     },
-    [t, profile.name, caregiver.name, doctor.name],
+    [t, firstName, caregiverName, doctorName],
   )
 
   function appendPair(userText: string, replyText: string) {
@@ -138,7 +147,7 @@ export function CompanionPage() {
       {
         id: nextId('msg'),
         author: 'companion',
-        text: t('cp.reply.greeting', { name: profile.name.split(' ')[0] }),
+        text: t('cp.reply.greeting', { name: firstName }),
         language: lang,
       },
     ])

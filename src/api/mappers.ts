@@ -9,16 +9,28 @@
 import type {
   AuthUser,
   CaregiverContact,
+  CaregiverLinkInput,
   DoctorContact,
+  DoctorCreateInput,
   ElderlyProfileDetail,
   ProfileCreateInput,
+  ProfileUpdateInput,
+  ScheduleDetail,
+  ScheduleFrequency,
+  ScheduleInput,
+  WireAddCaregiverRequest,
   WireCaregiverSummary,
   WireDoctorContact,
+  WireDoctorCreateRequest,
   WireElderlyProfile,
   WireLanguage,
   WireProfileCreateRequest,
+  WireProfileUpdateRequest,
   WireRegisterRequest,
   WireRole,
+  WireSchedule,
+  WireScheduleCreateRequest,
+  WireScheduleUpdateRequest,
   WireUser,
 } from './types'
 
@@ -108,5 +120,76 @@ export function toRegisterBody(
     name: input.name,
     role: input.role,
     language,
+  }
+}
+
+/**
+ * Domain profile-update input → wire body (Stage 1).
+ * Only fields the caller actually set are sent; an empty age (`null`) is
+ * omitted entirely so it can never be misread as 0 (D6).
+ */
+export function toProfileUpdateBody(input: ProfileUpdateInput): WireProfileUpdateRequest {
+  const body: WireProfileUpdateRequest = {}
+  if (input.name !== undefined) body.name = input.name
+  if (input.age !== undefined && input.age !== null) body.age = input.age
+  if (input.phone !== undefined) body.phone = input.phone
+  if (input.address !== undefined) body.address = input.address
+  if (input.notes !== undefined) body.notes = input.notes
+  if (input.timezone !== undefined) body.timezone = input.timezone
+  return body
+}
+
+/** Narrow the backend's free-form `frequency` string to a supported value. */
+export function toScheduleFrequency(value: string): ScheduleFrequency {
+  return value === 'weekly' ? 'weekly' : 'monthly'
+}
+
+export function toSchedule(wire: WireSchedule): ScheduleDetail {
+  return {
+    id: wire.id,
+    elderlyProfileId: wire.elderly_profile_id,
+    frequency: toScheduleFrequency(wire.frequency),
+    dayOfMonth: wire.day_of_month,
+    time: wire.time,
+    reason: wire.reason,
+    createdAt: wire.created_at,
+  }
+}
+
+export function toScheduleList(wires: WireSchedule[]): ScheduleDetail[] {
+  return wires.map(toSchedule)
+}
+
+/** Domain schedule input → wire create body (snake_case). */
+export function toScheduleCreateBody(input: ScheduleInput): WireScheduleCreateRequest {
+  return {
+    frequency: input.frequency,
+    day_of_month: input.dayOfMonth,
+    time: input.time,
+    reason: input.reason,
+  }
+}
+
+/** Domain schedule input → wire update body (snake_case). */
+export function toScheduleUpdateBody(input: ScheduleInput): WireScheduleUpdateRequest {
+  return toScheduleCreateBody(input)
+}
+
+/** Domain doctor input → wire create body (snake_case). */
+export function toDoctorCreateBody(input: DoctorCreateInput): WireDoctorCreateRequest {
+  return {
+    name: input.name,
+    specialty: input.specialty,
+    clinic: input.clinic,
+    email: input.email,
+    phone: input.phone,
+  }
+}
+
+/** Domain caregiver-link input → wire body (snake_case). */
+export function toCaregiverLinkBody(input: CaregiverLinkInput): WireAddCaregiverRequest {
+  return {
+    caregiver_email: input.caregiverEmail,
+    relationship: input.relationship,
   }
 }

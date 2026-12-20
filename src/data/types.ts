@@ -3,39 +3,6 @@ export type LanguageCode = 'en' | 'hi' | 'bn'
 /** Localized text used for built-in mock content. */
 export type LocalizedText = Record<LanguageCode, string>
 
-export interface ElderlyProfile {
-  name: string
-  age: number
-  phone: string
-  address: string
-  notes: string
-}
-
-export interface CaregiverContact {
-  name: string
-  relationship: string
-  phone: string
-  email: string
-}
-
-export interface DoctorContact {
-  name: string
-  specialty: string
-  clinic: string
-  email: string
-  phone: string
-}
-
-export type AppointmentFrequency = 'monthly' | 'weekly'
-
-export interface RecurringSchedule {
-  frequency: AppointmentFrequency
-  /** Day of the month for monthly appointments (1–28 kept safe for every month). */
-  dayOfMonth: number
-  time: string
-  reason: string
-}
-
 /**
  * Stage of the current recurring-appointment cycle.
  * A "request" (email asking the doctor for a slot) is NEVER treated as a confirmation.

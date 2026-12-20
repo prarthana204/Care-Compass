@@ -1,6 +1,8 @@
 import { Check, RotateCcw } from 'lucide-react'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { useAppState } from '../../state/AppState'
+import { useSetupData } from '../../state/SetupDataContext'
+import { useAuth } from '../../auth/AuthContext'
 import { Banner } from '../../components/ui/Banner'
 import { Button } from '../../components/ui/Button'
 import { Card, PageHeader } from '../../components/ui/Card'
@@ -20,7 +22,12 @@ function formatReportedAt(iso: string, lang: 'en' | 'hi' | 'bn'): string {
 
 export function RoutinePage() {
   const { t, lang } = useLanguage()
-  const { profile, tasks, completions, toggleCompletion, resetDay } = useAppState()
+  const { user } = useAuth()
+  const { profile } = useSetupData()
+  const { tasks, completions, toggleCompletion, resetDay } = useAppState()
+
+  const fullName = profile?.name ?? user?.name ?? ''
+  const firstName = fullName.split(' ')[0] || fullName
 
   const activeTasks = tasks.filter((task) => task.active).slice().sort((a, b) => a.minutes - b.minutes)
   const doneCount = activeTasks.filter((task) => completions[task.id]).length
@@ -38,7 +45,7 @@ export function RoutinePage() {
       <div className="flex flex-col gap-6">
         <Card>
           <h2 className="text-[1.5rem] leading-tight font-extrabold text-ink sm:text-[1.7rem]">
-            {t('rt.greeting', { name: profile.name.split(' ')[0] })}
+            {t('rt.greeting', { name: firstName })}
           </h2>
 
           <div className="mt-4 flex flex-wrap items-center gap-3">

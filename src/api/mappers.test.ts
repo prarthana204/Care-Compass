@@ -3,15 +3,22 @@ import assert from 'node:assert/strict'
 import {
   toAuthUser,
   toCaregiver,
+  toCaregiverLinkBody,
   toDoctor,
+  toDoctorCreateBody,
   toLanguage,
   toProfile,
   toProfileCreateBody,
   toProfileList,
+  toProfileUpdateBody,
   toRegisterBody,
   toRole,
+  toSchedule,
+  toScheduleCreateBody,
+  toScheduleList,
+  toScheduleUpdateBody,
 } from './mappers.ts'
-import type { WireElderlyProfile, WireUser } from './types.ts'
+import type { WireElderlyProfile, WireSchedule, WireUser } from './types.ts'
 
 const wireUser: WireUser = {
   id: 7,
@@ -143,5 +150,85 @@ test('toRegisterBody carries the account fields and chosen language', () => {
     name: 'Asha',
     role: 'elderly',
     language: 'bn',
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Stage 1: profile update, schedules, doctors, caregiver linking
+// ---------------------------------------------------------------------------
+
+const wireSchedule: WireSchedule = {
+  id: 21,
+  elderly_profile_id: 3,
+  frequency: 'monthly',
+  day_of_month: 7,
+  time: '10:30',
+  reason: 'BP check',
+  created_at: '2026-12-18T09:00:00',
+}
+
+test('toProfileUpdateBody omits fields that were not provided', () => {
+  assert.deepEqual(toProfileUpdateBody({}), {})
+  assert.deepEqual(toProfileUpdateBody({ name: 'Asha', phone: '999' }), {
+    name: 'Asha',
+    phone: '999',
+  })
+})
+
+test('toProfileUpdateBody omits an empty age instead of sending 0 (D6)', () => {
+  assert.deepEqual(toProfileUpdateBody({ age: null }), {})
+  assert.deepEqual(toProfileUpdateBody({ name: 'A', age: null }), { name: 'A' })
+  assert.deepEqual(toProfileUpdateBody({ age: 78 }), { age: 78 })
+})
+
+test('toProfileUpdateBody keeps timezone and notes as provided', () => {
+  assert.deepEqual(toProfileUpdateBody({ timezone: 'Asia/Kolkata', notes: 'n' }), {
+    timezone: 'Asia/Kolkata',
+    notes: 'n',
+  })
+})
+
+test('toSchedule converts snake_case fields and narrows the frequency', () => {
+  const schedule = toSchedule(wireSchedule)
+  assert.deepEqual(schedule, {
+    id: 21,
+    elderlyProfileId: 3,
+    frequency: 'monthly',
+    dayOfMonth: 7,
+    time: '10:30',
+    reason: 'BP check',
+    createdAt: '2026-12-18T09:00:00',
+  })
+  assert.equal(toSchedule({ ...wireSchedule, frequency: 'weekly' }).frequency, 'weekly')
+  assert.equal(toSchedule({ ...wireSchedule, frequency: 'other' }).frequency, 'monthly')
+})
+
+test('toScheduleList maps every entry and an empty array', () => {
+  assert.deepEqual(toScheduleList([]), [])
+  assert.equal(toScheduleList([wireSchedule, wireSchedule]).length, 2)
+})
+
+test('toScheduleCreateBody and toScheduleUpdateBody build snake_case bodies', () => {
+  const input = { frequency: 'monthly' as const, dayOfMonth: 7, time: '10:30', reason: 'BP' }
+  assert.deepEqual(toScheduleCreateBody(input), {
+    frequency: 'monthly',
+    day_of_month: 7,
+    time: '10:30',
+    reason: 'BP',
+  })
+  assert.deepEqual(toScheduleUpdateBody(input), toScheduleCreateBody(input))
+})
+
+test('toDoctorCreateBody builds the append-only doctor payload', () => {
+  assert.deepEqual(
+    toDoctorCreateBody({ name: 'Dr. Sen', specialty: '', clinic: '', email: '', phone: '' }),
+    { name: 'Dr. Sen', specialty: '', clinic: '', email: '', phone: '' },
+  )
+})
+
+test('toCaregiverLinkBody renames the email field to caregiver_email', () => {
+  assert.deepEqual(toCaregiverLinkBody({ caregiverEmail: 'c@example.com', relationship: 'son' }), {
+    caregiver_email: 'c@example.com',
+    relationship: 'son',
   })
 })

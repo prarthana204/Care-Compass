@@ -1,6 +1,8 @@
 import { Send } from 'lucide-react'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { useAppState } from '../../state/AppState'
+import { useSetupData } from '../../state/SetupDataContext'
+import { useAuth } from '../../auth/AuthContext'
 import { useToast } from '../../state/ToastProvider'
 import { Badge, SimulatedPill } from '../../components/ui/Badge'
 import { Banner } from '../../components/ui/Banner'
@@ -23,7 +25,10 @@ function timeFromIso(iso: string, lang: 'en' | 'hi' | 'bn'): string {
 export function RoutineReportPage() {
   const { t, lang } = useLanguage()
   const { notify } = useToast()
-  const { profile, tasks, completions } = useAppState()
+  const { user } = useAuth()
+  const { profile } = useSetupData()
+  const { tasks, completions } = useAppState()
+  const reportName = profile?.name ?? user?.name ?? ''
 
   const activeTasks = tasks.slice().sort((a, b) => a.minutes - b.minutes)
   const reported = activeTasks.filter((task) => completions[task.id])
@@ -54,7 +59,7 @@ export function RoutineReportPage() {
               </p>
               <p className="text-[1.05rem] text-muted">{t('rt.reportGenerated')}</p>
             </div>
-            <Badge tone="neutral">{profile.name}</Badge>
+            <Badge tone="neutral">{reportName}</Badge>
           </div>
 
           <dl className="mt-5 grid gap-4 sm:grid-cols-3">

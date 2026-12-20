@@ -6,38 +6,20 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import {
-  mockCaregiver,
-  mockCompletions,
-  mockCycle,
-  mockDoctor,
-  mockProfile,
-  mockSchedule,
-  mockTasks,
-} from '../data/mockData'
+import { mockCompletions, mockCycle, mockTasks } from '../data/mockData'
 import { isValidTransition } from '../data/cycleTransitions'
 import { DEMO_VISIT_DATE_LABEL, DEMO_VISIT_TIME } from '../config/app'
-import type {
-  AppointmentCycle,
-  CaregiverContact,
-  CycleStage,
-  DailyTask,
-  DoctorContact,
-  ElderlyProfile,
-  RecurringSchedule,
-} from '../data/types'
+import type { AppointmentCycle, CycleStage, DailyTask } from '../data/types'
 
-/** Everything below is in-memory demo state. Nothing is persisted or sent anywhere. */
+/**
+ * In-memory demo state for the appointment cycle, routine tasks and
+ * completions. Nothing is persisted or sent anywhere.
+ *
+ * Profile / caregiver / doctor / schedule setup data is real API state
+ * and lives in `SetupDataContext` (Phase 3 Stage 1) — never here.
+ */
 
-interface SetupValues {
-  profile: ElderlyProfile
-  caregiver: CaregiverContact
-  doctor: DoctorContact
-  schedule: RecurringSchedule
-}
-
-interface AppStateValue extends SetupValues {
-  saveSetup: (values: SetupValues) => void
+interface AppStateValue {
   cycle: AppointmentCycle
   setCycleStage: (stage: CycleStage) => void
   nudgeCaregiver: () => void
@@ -58,19 +40,9 @@ const REPLY_TEXT = `Dear Anita, thank you for the request. Ramesh Patel can be s
 const clock = () => new Date().toISOString()
 
 export function AppStateProvider({ children }: { children: ReactNode }) {
-  const [setup, setSetup] = useState<SetupValues>({
-    profile: mockProfile,
-    caregiver: mockCaregiver,
-    doctor: mockDoctor,
-    schedule: mockSchedule,
-  })
   const [cycle, setCycle] = useState<AppointmentCycle>(mockCycle)
   const [tasks, setTasks] = useState<DailyTask[]>(mockTasks)
   const [completions, setCompletions] = useState<Record<string, string>>(mockCompletions)
-
-  const saveSetup = useCallback((values: SetupValues) => {
-    setSetup(values)
-  }, [])
 
   const appendLog = (
     current: AppointmentCycle,
@@ -219,8 +191,6 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<AppStateValue>(
     () => ({
-      ...setup,
-      saveSetup,
       cycle,
       setCycleStage,
       nudgeCaregiver,
@@ -234,8 +204,6 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       resetDay,
     }),
     [
-      setup,
-      saveSetup,
       cycle,
       setCycleStage,
       nudgeCaregiver,

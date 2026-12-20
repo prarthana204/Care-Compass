@@ -20,7 +20,7 @@ export const APP_WORKING_LABEL = 'Working title — demo build'
  *     confirmed dental visit (12 November) and the target cardiology slot are
  *     in the future.
  *
- * The recurring visit is monthly on the **5th** (mockSchedule.dayOfMonth = 5,
+ * The recurring visit is monthly on the **5th** (the setup default is day 5,
  * editable in /appointments/setup). The first 5th after demo-today is
  * **Thursday, 5 November 2026** — the slot this cycle is booking. The agent
  * timeline lines up: Day 1 (1 Nov) reminder → Day 3 (3 Nov) question →

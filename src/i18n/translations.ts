@@ -96,8 +96,6 @@ const en = {
   'ap.fld.reason': 'Reason for visit',
   'ap.freq.monthly': 'Every month',
   'ap.freq.weekly': 'Every week',
-  'ap.saveSetup': 'Save setup',
-  'ap.savedToast': 'Setup saved (demo only — nothing was stored online).',
   'ap.errName': 'Please enter the patient’s name.',
   'ap.errCaregiverPhone': 'Please enter a phone number for the caregiver.',
   'ap.errDoctorEmail': 'Please enter the doctor’s email address.',
@@ -378,6 +376,57 @@ const en = {
   'profiles.fldAddress': 'Address',
   'profiles.timezone': 'Time zone',
   'profiles.language': 'Language',
+  'profiles.select': 'Select profile',
+  'profiles.selected': 'Selected',
+  'profiles.selectHint':
+    'Select which linked profile the app should use — nothing is chosen for you.',
+  'profiles.selectedToast': '{name} is now the active profile.',
+
+  // ---- profile & setup integration (Phase 3 Stage 1) -----------------------
+  'ap.saveProfile': 'Save profile',
+  'ap.saveSchedule': 'Save schedule',
+  'ap.saveDoctor': 'Save doctor contact',
+  'ap.linkCaregiver': 'Link caregiver',
+  'ap.toastProfileSaved': 'Profile saved.',
+  'ap.toastScheduleCreated': 'Schedule created.',
+  'ap.toastScheduleUpdated': 'Schedule updated.',
+  'ap.toastDoctorSaved': 'Doctor contact saved.',
+  'ap.toastDoctorExists':
+    'This doctor contact is already saved — nothing was added.',
+  'ap.toastCaregiverLinked': 'Caregiver linked to this profile.',
+  'ap.errCaregiverNotFound':
+    'No Care Compass account exists with that email address. Check the spelling and try again.',
+  'ap.errCaregiverAlreadyLinked':
+    'That caregiver is already linked to this profile.',
+  'ap.errTimezone': 'Enter a valid time zone, for example Asia/Kolkata.',
+  'ap.errLinkEmail': 'Enter the caregiver’s email address.',
+  'ap.errLinkEmailFormat':
+    'Enter a valid email address, for example name@example.com.',
+  'ap.errDoctorName': 'Enter the doctor’s name.',
+  'ap.errScheduleTime': 'Choose a preferred time for the appointment.',
+  'ap.noProfileTitle': 'No profile yet',
+  'ap.noProfileBody':
+    'This account has no elderly care profile yet. Create one first — everything you save is stored on that profile.',
+  'ap.noProfileAction': 'Create a profile',
+  'ap.selectProfileTitle': 'Choose a profile',
+  'ap.selectProfileBody':
+    'This account is linked to more than one elderly profile. Open Profiles and select the profile you want to use — the app will not pick one for you.',
+  'ap.linkedCaregivers': 'Linked caregivers',
+  'ap.savedDoctors': 'Saved doctor contacts',
+  'ap.linkFormTitle': 'Link a caregiver',
+  'ap.linkFormDesc':
+    'Enter the email address of a caregiver who already has a Care Compass account. They will see this profile on their own account.',
+  'ap.fld.linkEmail': 'Caregiver’s email',
+  'ap.scheduleHintCreate': 'No schedule yet — saving will create your first one.',
+  'ap.scheduleHintUpdate': 'Saving will update your existing schedule.',
+  'ap.editingProfile': 'Editing the setup for {name}.',
+  'ap.schedulesErrorTitle': 'Could not load the schedule',
+  'ap.doctorFallbackName': 'your doctor',
+  'ap.noScheduleYet': 'No recurring schedule set up yet.',
+  'dash.emptyCaregiver': 'No caregivers are linked to this profile yet.',
+  'dash.emptyDoctor': 'No doctor contacts have been saved yet.',
+  'cp.fallbackCaregiver': 'your caregiver',
+  'cp.fallbackDoctor': 'your doctor',
 } as const
 
 export type TranslationKey = keyof typeof en
@@ -464,8 +513,6 @@ const hi: Record<TranslationKey, string> = {
   'ap.fld.reason': 'मुलाक़ात का कारण',
   'ap.freq.monthly': 'हर महीने',
   'ap.freq.weekly': 'हर सप्ताह',
-  'ap.saveSetup': 'सेटअप सहेजें',
-  'ap.savedToast': 'सेटअप सहेजा गया (केवल डेमो — कुछ भी ऑनलाइन संग्रहीत नहीं हुआ)।',
   'ap.errName': 'कृपया मरीज़ का नाम लिखें।',
   'ap.errCaregiverPhone': 'कृपया देखभाल करने वाले का फ़ोन नंबर लिखें।',
   'ap.errDoctorEmail': 'कृपया डॉक्टर का ईमेल लिखें।',
@@ -742,6 +789,58 @@ const hi: Record<TranslationKey, string> = {
   'profiles.fldAddress': 'पता',
   'profiles.timezone': 'समय क्षेत्र',
   'profiles.language': 'भाषा',
+  'profiles.select': 'प्रोफ़ाइल चुनें',
+  'profiles.selected': 'चुना गया',
+  'profiles.selectHint':
+    'तय करें कि ऐप किस जुड़ी प्रोफ़ाइल का उपयोग करे — कोई अपने आप नहीं चुना जाता।',
+  'profiles.selectedToast': '{name} अब सक्रिय प्रोफ़ाइल है।',
+
+  // ---- profile & setup integration (Phase 3 Stage 1) -----------------------
+  'ap.saveProfile': 'प्रोफ़ाइल सहेजें',
+  'ap.saveSchedule': 'शेड्यूल सहेजें',
+  'ap.saveDoctor': 'डॉक्टर का संपर्क सहेजें',
+  'ap.linkCaregiver': 'देखभाल करने वाला जोड़ें',
+  'ap.toastProfileSaved': 'प्रोफ़ाइल सहेजी गई।',
+  'ap.toastScheduleCreated': 'शेड्यूल बनाया गया।',
+  'ap.toastScheduleUpdated': 'शेड्यूल अपडेट किया गया।',
+  'ap.toastDoctorSaved': 'डॉक्टर का संपर्क सहेजा गया।',
+  'ap.toastDoctorExists':
+    'यह डॉक्टर संपर्क पहले से सहेजा जा चुका है — कुछ भी नहीं जोड़ा गया।',
+  'ap.toastCaregiverLinked': 'देखभाल करने वाला इस प्रोफ़ाइल से जोड़ दिया गया।',
+  'ap.errCaregiverNotFound':
+    'इस ईमेल पते का कोई Care Compass खाता नहीं है। वर्तनी जाँचकर फिर कोशिश करें।',
+  'ap.errCaregiverAlreadyLinked':
+    'वह देखभाल करने वाला पहले से इस प्रोफ़ाइल से जुड़ा है।',
+  'ap.errTimezone': 'मान्य समय क्षेत्र दर्ज करें, जैसे Asia/Kolkata।',
+  'ap.errLinkEmail': 'देखभाल करने वाले का ईमेल पता दर्ज करें।',
+  'ap.errLinkEmailFormat':
+    'मान्य ईमेल पता दर्ज करें, जैसे name@example.com।',
+  'ap.errDoctorName': 'डॉक्टर का नाम दर्ज करें।',
+  'ap.errScheduleTime': 'अपॉइंटमेंट के लिए पसंदीदा समय चुनें।',
+  'ap.noProfileTitle': 'अभी कोई प्रोफ़ाइल नहीं',
+  'ap.noProfileBody':
+    'इस खाते की कोई बुज़ुर्ग प्रोफ़ाइल अभी नहीं है। पहले एक बनाएँ — आप जो भी सहेजते हैं उसी प्रोफ़ाइल में संग्रहीत होता है।',
+  'ap.noProfileAction': 'प्रोफ़ाइल बनाएँ',
+  'ap.selectProfileTitle': 'प्रोफ़ाइल चुनें',
+  'ap.selectProfileBody':
+    'यह खाता एक से अधिक बुज़ुर्ग प्रोफ़ाइलों से जुड़ा है। प्रोफ़ाइल खोलें और जिसे उपयोग करना है उसे चुनें — ऐप कोई अपने आप नहीं चुनेगा।',
+  'ap.linkedCaregivers': 'जुड़े देखभाल करने वाले',
+  'ap.savedDoctors': 'सहेजे गए डॉक्टर संपर्क',
+  'ap.linkFormTitle': 'देखभाल करने वाला जोड़ें',
+  'ap.linkFormDesc':
+    'ऐसे देखभाल करने वाले का ईमेल पता दर्ज करें जिसका पहले से Care Compass खाता हो। उसे यह प्रोफ़ाइल अपने खाते में दिखाई देगी।',
+  'ap.fld.linkEmail': 'देखभाल करने वाले का ईमेल',
+  'ap.scheduleHintCreate':
+    'अभी कोई शेड्यूल नहीं — सहेजने पर पहला शेड्यूल बनेगा।',
+  'ap.scheduleHintUpdate': 'सहेजने पर आपका मौजूदा शेड्यूल अपडेट होगा।',
+  'ap.editingProfile': '{name} का सेटअप बदला जा रहा है।',
+  'ap.schedulesErrorTitle': 'शेड्यूल लोड नहीं हो सका',
+  'ap.doctorFallbackName': 'आपके डॉक्टर',
+  'ap.noScheduleYet': 'अभी कोई नियमित शेड्यूल सेट नहीं है।',
+  'dash.emptyCaregiver': 'इस प्रोफ़ाइल से अभी कोई देखभाल करने वाला नहीं जुड़ा है।',
+  'dash.emptyDoctor': 'अभी कोई डॉक्टर संपर्क सहेजा नहीं गया है।',
+  'cp.fallbackCaregiver': 'आपके देखभाल करने वाले',
+  'cp.fallbackDoctor': 'आपके डॉक्टर',
 }
 
 const bn: Record<TranslationKey, string> = {
@@ -824,8 +923,6 @@ const bn: Record<TranslationKey, string> = {
   'ap.fld.reason': 'সাক্ষাতের কারণ',
   'ap.freq.monthly': 'প্রতি মাসে',
   'ap.freq.weekly': 'প্রতি সপ্তাহে',
-  'ap.saveSetup': 'সেটআপ সংরক্ষণ',
-  'ap.savedToast': 'সেটআপ সংরক্ষিত (কেবল ডেমো — কিছুই অনলাইনে রাখা হয়নি)।',
   'ap.errName': 'অনুগ্রহ করে রোগীর নাম লিখুন।',
   'ap.errCaregiverPhone': 'অনুগ্রহ করে সেবকের ফোন নম্বর লিখুন।',
   'ap.errDoctorEmail': 'অনুগ্রহ করে ডাক্তারের ইমেইল লিখুন।',
@@ -1102,6 +1199,58 @@ const bn: Record<TranslationKey, string> = {
   'profiles.fldAddress': 'ঠিকানা',
   'profiles.timezone': 'সময় অঞ্চল',
   'profiles.language': 'ভাষা',
+  'profiles.select': 'প্রোফাইল নির্বাচন করুন',
+  'profiles.selected': 'নির্বাচিত',
+  'profiles.selectHint':
+    'অ্যাপ কোন যুক্ত প্রোফাইল ব্যবহার করবে তা নির্ধারণ করুন — কোনোটি নিজে থেকে বেছে নেওয়া হয় না।',
+  'profiles.selectedToast': '{name} এখন সক্রিয় প্রোফাইল।',
+
+  // ---- profile & setup integration (Phase 3 Stage 1) -----------------------
+  'ap.saveProfile': 'প্রোফাইল সংরক্ষণ',
+  'ap.saveSchedule': 'সময়সূচি সংরক্ষণ',
+  'ap.saveDoctor': 'ডাক্তারের যোগাযোগ সংরক্ষণ',
+  'ap.linkCaregiver': 'সেবক যুক্ত করুন',
+  'ap.toastProfileSaved': 'প্রোফাইল সংরক্ষিত হয়েছে।',
+  'ap.toastScheduleCreated': 'সময়সূচি তৈরি হয়েছে।',
+  'ap.toastScheduleUpdated': 'সময়সূচি আপডেট হয়েছে।',
+  'ap.toastDoctorSaved': 'ডাক্তারের যোগাযোগ সংরক্ষিত হয়েছে।',
+  'ap.toastDoctorExists':
+    'এই ডাক্তারের যোগাযোগ আগে থেকেই সংরক্ষিত — কিছু যোগ করা হয়নি।',
+  'ap.toastCaregiverLinked': 'সেবকটিকে এই প্রোফাইলের সাথে যুক্ত করা হয়েছে।',
+  'ap.errCaregiverNotFound':
+    'এই ইমেইল ঠিকানার কোনো Care Compass অ্যাকাউন্ট নেই। বানান ঠিক করে আবার চেষ্টা করুন।',
+  'ap.errCaregiverAlreadyLinked':
+    'সেই সেবক ইতিমধ্যে এই প্রোফাইলের সাথে যুক্ত।',
+  'ap.errTimezone': 'একটি বৈধ সময় অঞ্চল লিখুন, যেমন Asia/Kolkata।',
+  'ap.errLinkEmail': 'সেবকের ইমেইল ঠিকানা লিখুন।',
+  'ap.errLinkEmailFormat':
+    'একটি বৈধ ইমেইল ঠিকানা লিখুন, যেমন name@example.com।',
+  'ap.errDoctorName': 'ডাক্তারের নাম লিখুন।',
+  'ap.errScheduleTime': 'অ্যাপয়েন্টমেন্টের জন্য পছন্দের সময় বেছে নিন।',
+  'ap.noProfileTitle': 'এখনো কোনো প্রোফাইল নেই',
+  'ap.noProfileBody':
+    'এই অ্যাকাউন্টে এখনো কোনো বয়স্ক ব্যক্তির প্রোফাইল নেই। প্রথমে একটি তৈরি করুন — আপনি যা সংরক্ষণ করবেন সেটিই ওই প্রোফাইলে রাখা হবে।',
+  'ap.noProfileAction': 'প্রোফাইল তৈরি করুন',
+  'ap.selectProfileTitle': 'প্রোফাইল নির্বাচন করুন',
+  'ap.selectProfileBody':
+    'এই অ্যাকাউন্ট একাধিক বয়স্ক ব্যক্তির প্রোফাইলের সাথে যুক্ত। প্রোফাইল খুলুন এবং যেটি ব্যবহার করতে চান সেটি নির্বাচন করুন — অ্যাপ নিজে থেকে কোনোটি বেছে নেবে না।',
+  'ap.linkedCaregivers': 'যুক্ত সেবকগণ',
+  'ap.savedDoctors': 'সংরক্ষিত ডাক্তারের যোগাযোগ',
+  'ap.linkFormTitle': 'সেবক যুক্ত করুন',
+  'ap.linkFormDesc':
+    'এমন একজন সেবকের ইমেইল ঠিকানা লিখুন যার আগে থেকেই Care Compass অ্যাকাউন্ট আছে। তিনি এই প্রোফাইলটি নিজের অ্যাকাউন্টে দেখতে পাবেন।',
+  'ap.fld.linkEmail': 'সেবকের ইমেইল',
+  'ap.scheduleHintCreate':
+    'এখনো কোনো সময়সূচি নেই — সংরক্ষণ করলে প্রথমটি তৈরি হবে।',
+  'ap.scheduleHintUpdate': 'সংরক্ষণ করলে আপনার বিদ্যমান সময়সূচি আপডেট হবে।',
+  'ap.editingProfile': '{name}-এর সেটআপ সম্পাদনা করা হচ্ছে।',
+  'ap.schedulesErrorTitle': 'সময়সূচি লোড করা যায়নি',
+  'ap.doctorFallbackName': 'আপনার ডাক্তার',
+  'ap.noScheduleYet': 'এখনো কোনো নিয়মিত সময়সূচি সেট করা হয়নি।',
+  'dash.emptyCaregiver': 'এই প্রোফাইলে এখনো কোনো সেবক যুক্ত হয়নি।',
+  'dash.emptyDoctor': 'এখনো কোনো ডাক্তারের যোগাযোগ সংরক্ষণ করা হয়নি।',
+  'cp.fallbackCaregiver': 'আপনার সেবক',
+  'cp.fallbackDoctor': 'আপনার ডাক্তার',
 }
 
 export const translations: Record<LanguageCode, Record<TranslationKey, string>> = {

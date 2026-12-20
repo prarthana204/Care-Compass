@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { LoaderCircle } from 'lucide-react'
-import { createOwnProfile, fetchProfiles } from '../../api/profiles'
+import { createOwnProfile } from '../../api/profiles'
 import { ApiError, describeApiError } from '../../api/errors'
 import type { ElderlyProfileDetail } from '../../api/types'
 import { useAuth } from '../../auth/AuthContext'
+import { useSetupData } from '../../state/SetupDataContext'
 import { Badge } from '../../components/ui/Badge'
 import { Banner } from '../../components/ui/Banner'
 import { Button } from '../../components/ui/Button'
@@ -14,60 +15,41 @@ import { LANGUAGE_NAMES } from '../../i18n/translations'
 import { useToast } from '../../state/ToastProvider'
 
 /**
- * Profile discovery (Phase 3 Stage 0).
+ * Profile discovery + selection (Phase 3 Stage 0 + Stage 1).
  *
- * Loads `GET /api/v1/profiles` — never assumes a profile id:
+ * Reads `GET /api/v1/profiles` through `SetupDataContext` (one shared
+ * fetch for the whole app) — never assumes a profile id:
  * - elderly users see their own profile (with a small create form when
- *   the account does not have one yet),
- * - caregivers see every profile linked to their account,
+ *   the account does not have one yet); their own profile is used
+ *   automatically,
+ * - caregivers see every profile linked to their account and choose
+ *   which one the app should use via the explicit "Select profile"
+ *   action (multi-profile requirement — no silent first-row pick),
  * - a caregiver with no links gets a clear empty state.
- * Profile *editing* belongs to Stage 1 and is not wired yet.
  */
 
-function useProfiles() {
-  const [profiles, setProfiles] = useState<ElderlyProfileDetail[] | null>(null)
-  const [loadError, setLoadError] = useState<unknown>(null)
-  const [loading, setLoading] = useState(true)
-  const [reloadKey, setReloadKey] = useState(0)
-
-  const reload = useCallback(() => {
-    setLoading(true)
-    setReloadKey((key) => key + 1)
-  }, [])
-
-  useEffect(() => {
-    let cancelled = false
-    fetchProfiles()
-      .then((list) => {
-        if (!cancelled) {
-          setProfiles(list)
-          setLoadError(null)
-          setLoading(false)
-        }
-      })
-      .catch((error: unknown) => {
-        if (!cancelled) {
-          setLoadError(error)
-          setLoading(false)
-        }
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [reloadKey])
-
-  return { profiles, loadError, loading, reload }
-}
-
-function ProfileCard({ profile, isOwn }: { profile: ElderlyProfileDetail; isOwn: boolean }) {
+function ProfileCard({
+  profile,
+  isOwn,
+  selected,
+  onSelect,
+}: {
+  profile: ElderlyProfileDetail
+  isOwn: boolean
+  selected: boolean
+  onSelect?: () => void
+}) {
   const { t } = useLanguage()
   return (
     <Card>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <CardTitle>{profile.name}</CardTitle>
-        <Badge tone={isOwn ? 'info' : 'neutral'}>
-          {isOwn ? t('profiles.badgeOwn') : t('profiles.badgeLinked')}
-        </Badge>
+        <div className="flex flex-wrap items-center gap-2">
+          {!isOwn && selected && <Badge tone="success">{t('profiles.selected')}</Badge>}
+          <Badge tone={isOwn ? 'info' : 'neutral'}>
+            {isOwn ? t('profiles.badgeOwn') : t('profiles.badgeLinked')}
+          </Badge>
+        </div>
       </div>
 
       <dl className="mt-3">
@@ -125,6 +107,15 @@ function ProfileCard({ profile, isOwn }: { profile: ElderlyProfileDetail; isOwn:
           </ul>
         )}
       </section>
+
+      {/* Explicit selection for caregivers with linked profiles. */}
+      {!isOwn && !selected && onSelect && (
+        <div className="mt-4">
+          <Button variant="primary" size="md" onClick={onSelect}>
+            {t('profiles.select')}
+          </Button>
+        </div>
+      )}
     </Card>
   )
 }
@@ -230,8 +221,16 @@ function CreateProfileCard({ onDone }: { onDone: () => void }) {
 export function ProfilesPage() {
   const { t } = useLanguage()
   const { user } = useAuth()
-  const { profiles, loadError, loading, reload } = useProfiles()
+  const { notify } = useToast()
+  const { status, loadError, profiles, selectedProfileId, reload, selectProfile } =
+    useSetupData()
   const isElderly = user?.role === 'elderly'
+  const loading = status === 'idle' || status === 'loading'
+
+  function handleSelect(profile: ElderlyProfileDetail) {
+    selectProfile(profile.id)
+    notify(t('profiles.selectedToast', { name: profile.name }))
+  }
 
   return (
     <div>
@@ -251,7 +250,7 @@ export function ProfilesPage() {
         </p>
       )}
 
-      {!loading && loadError !== null && (
+      {!loading && status === 'error' && (
         <Banner tone="danger" title={t('profiles.loadErrorTitle')}>
           <p>{describeApiError(loadError, t)}</p>
           <Button variant="secondary" className="mt-3" onClick={reload}>
@@ -260,7 +259,7 @@ export function ProfilesPage() {
         </Banner>
       )}
 
-      {!loading && loadError === null && profiles !== null && (
+      {!loading && status === 'ready' && (
         <div className="flex flex-col gap-6">
           {profiles.length === 0 ? (
             isElderly ? (
@@ -271,9 +270,20 @@ export function ProfilesPage() {
               </Banner>
             )
           ) : (
-            profiles.map((profile) => (
-              <ProfileCard key={profile.id} profile={profile} isOwn={isElderly} />
-            ))
+            <>
+              {!isElderly && selectedProfileId === null && (
+                <Banner tone="info">{t('profiles.selectHint')}</Banner>
+              )}
+              {profiles.map((profile) => (
+                <ProfileCard
+                  key={profile.id}
+                  profile={profile}
+                  isOwn={isElderly}
+                  selected={selectedProfileId === profile.id}
+                  onSelect={isElderly ? undefined : () => handleSelect(profile)}
+                />
+              ))}
+            </>
           )}
         </div>
       )}

@@ -96,6 +96,59 @@ export interface WireProfileCreateRequest {
   timezone?: string
 }
 
+/** `ElderlyProfileUpdate` (PUT /api/v1/profiles/elderly/{id}) — all fields optional. */
+export interface WireProfileUpdateRequest {
+  name?: string
+  age?: number
+  phone?: string
+  address?: string
+  notes?: string
+  language?: WireLanguage
+  timezone?: string
+}
+
+/** `ScheduleOut` (backend/app/schemas/appointments.py). */
+export interface WireSchedule {
+  id: number
+  elderly_profile_id: number
+  frequency: string
+  day_of_month: number
+  time: string
+  reason: string
+  created_at: string
+}
+
+/** `ScheduleIn` (POST /api/v1/appointments/schedules). */
+export interface WireScheduleCreateRequest {
+  frequency: string
+  day_of_month: number
+  time: string
+  reason: string
+}
+
+/** `ScheduleUpdate` (PUT /api/v1/appointments/schedules/{id}) — all fields optional. */
+export interface WireScheduleUpdateRequest {
+  frequency?: string
+  day_of_month?: number
+  time?: string
+  reason?: string
+}
+
+/** `DoctorContactIn` (POST /api/v1/profiles/elderly/{id}/doctors). */
+export interface WireDoctorCreateRequest {
+  name: string
+  specialty?: string
+  clinic?: string
+  email?: string
+  phone?: string
+}
+
+/** `AddCaregiverRequest` (POST /api/v1/profiles/elderly/{id}/caregivers). */
+export interface WireAddCaregiverRequest {
+  caregiver_email: string
+  relationship?: string
+}
+
 // ---------------------------------------------------------------------------
 // Domain types — camelCase, what the UI consumes
 // ---------------------------------------------------------------------------
@@ -167,4 +220,53 @@ export interface ProfileCreateInput {
   phone?: string
   address?: string
   notes?: string
+}
+
+/** Input for updating an elderly profile (PUT). `age: null` → omitted (D6). */
+export interface ProfileUpdateInput {
+  name?: string
+  /** `null`/absent means "leave unchanged" — never converted to 0. */
+  age?: number | null
+  phone?: string
+  address?: string
+  notes?: string
+  /** Owner (elderly) only — never sent for caregiver accounts. */
+  timezone?: string
+}
+
+export type ScheduleFrequency = 'monthly' | 'weekly'
+
+/** Recurring appointment schedule (domain view of ScheduleOut). */
+export interface ScheduleDetail {
+  id: number
+  elderlyProfileId: number
+  frequency: ScheduleFrequency
+  /** Day of the month for monthly appointments (1–28 kept safe). */
+  dayOfMonth: number
+  time: string
+  reason: string
+  createdAt: string
+}
+
+/** Input for creating or updating a recurring schedule. */
+export interface ScheduleInput {
+  frequency: ScheduleFrequency
+  dayOfMonth: number
+  time: string
+  reason: string
+}
+
+/** Input for adding a doctor contact to a profile (append-only). */
+export interface DoctorCreateInput {
+  name: string
+  specialty: string
+  clinic: string
+  email: string
+  phone: string
+}
+
+/** Input for linking an existing caregiver account to a profile by email. */
+export interface CaregiverLinkInput {
+  caregiverEmail: string
+  relationship: string
 }

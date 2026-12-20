@@ -1,12 +1,4 @@
-import type {
-  AppointmentCycle,
-  AppointmentRecord,
-  CaregiverContact,
-  DailyTask,
-  DoctorContact,
-  ElderlyProfile,
-  RecurringSchedule,
-} from './types'
+import type { AppointmentCycle, AppointmentRecord, DailyTask } from './types'
 import {
   DEMO_DENTAL_VISIT_LABEL,
   DEMO_KEY_DATES,
@@ -21,40 +13,14 @@ import {
 /**
  * ALL content in this file is mock data for the Phase 1 demo.
  * No real people, doctors, emails or phone numbers are used.
+ *
+ * The former profile / caregiver / doctor / schedule seeds were retired in
+ * Phase 3 Stage 1 — that data now comes from the API (SetupDataContext).
  */
 
-export const mockProfile: ElderlyProfile = {
-  name: 'Ramesh Patel',
-  age: 78,
-  phone: '+91 90000 11111',
-  address: '12 Lake View Road, Kolkata (demo address)',
-  notes: 'Prefers morning appointments. Uses a walking stick. Speaks Hindi at home.',
-}
-
-export const mockCaregiver: CaregiverContact = {
-  name: 'Anita Patel',
-  relationship: 'Daughter (living in Bengaluru)',
-  phone: '+91 90000 22222',
-  email: 'anita.patel@example.com',
-}
-
-export const mockDoctor: DoctorContact = {
-  name: 'Dr. S. Sharma',
-  specialty: 'Cardiology',
-  clinic: 'City Heart Clinic (demo)',
-  email: 'appointments.cityheart@example.com',
-  phone: '+91 33 4000 5555',
-}
-
-export const mockSchedule: RecurringSchedule = {
-  frequency: 'monthly',
-  dayOfMonth: 5,
-  time: '10:30',
-  reason: 'Regular heart check-up and blood-pressure review',
-}
-
 const bookingRequestDraft = {
-  to: mockDoctor.email,
+  // Fixed demo address (the mock doctor export was retired in Stage 1).
+  to: 'appointments.cityheart@example.com',
   subject: 'Appointment request for Ramesh Patel — monthly cardiology review',
   body: `Dear Dr. Sharma,
 
